@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter pub get)",
+      "Bash(flutter analyze:*)",
+      "Bash(flutter test:*)",
+      "Bash(flutter build:*)",
+      "Bash(flutter doctor:*)",
+      "Bash(flutter devices)",
+      "Bash(C:/flutter/bin/dart.bat format:*)",
+      "Bash(C:/flutter/bin/dart.bat run build_runner:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "PowerShell(flutter pub get)",
+      "PowerShell(flutter analyze:*)",
+      "PowerShell(flutter test:*)",
+      "PowerShell(flutter build:*)",
+      "PowerShell(flutter doctor:*)",
+      "PowerShell(flutter devices)",
+      "PowerShell(& C:\\flutter\\bin\\dart.bat format:*)",
+      "PowerShell(& C:\\flutter\\bin\\dart.bat run build_runner:*)",
+      "PowerShell(C:\\flutter\\bin\\dart.bat format:*)",
+      "PowerShell(C:\\flutter\\bin\\dart.bat run build_runner:*)",
+      "PowerShell(git status:*)",
+      "PowerShell(git diff:*)",
+      "PowerShell(git log:*)"
+    ],
+    "deny": [
+      "Edit(**/*.g.dart)",
+      "Edit(**/*.freezed.dart)",
+      "Write(**/*.g.dart)",
+      "Write(**/*.freezed.dart)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_dart.ps1\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
