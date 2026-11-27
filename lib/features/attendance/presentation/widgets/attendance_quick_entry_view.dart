@@ -19,6 +19,7 @@ import 'package:heavens_architecture/shared/widgets/async_value_view.dart';
 import 'package:heavens_architecture/shared/widgets/callout.dart';
 import 'package:heavens_architecture/shared/widgets/error_state.dart';
 import 'package:heavens_architecture/shared/widgets/loading_state.dart';
+import 'package:heavens_architecture/shared/widgets/module/module_action.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_handoff.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_page_frame.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_tab_bar.dart';
@@ -51,6 +52,7 @@ class AttendanceQuickEntryView extends StatelessWidget {
     required this.onSave,
     required this.onOpenRecord,
     required this.onRetry,
+    this.onReviewPayroll,
     this.returnContext,
     this.onReturn,
     super.key,
@@ -89,6 +91,7 @@ class AttendanceQuickEntryView extends StatelessWidget {
   /// Opens an already recorded row by id.
   final ValueChanged<String> onOpenRecord;
   final VoidCallback onRetry;
+  final VoidCallback? onReviewPayroll;
   final ReturnContext? returnContext;
   final VoidCallback? onReturn;
 
@@ -96,14 +99,25 @@ class AttendanceQuickEntryView extends StatelessWidget {
   Widget build(BuildContext context) {
     final back = returnContext;
     final returnTap = onReturn;
+    final payroll = onReviewPayroll;
     return ModulePageFrame(
       header: [
-        const PageHeader(
+        PageHeader(
           eyebrow: 'Operations',
           title: 'Attendance',
           subtitle:
               'Daily presence and optional project allocation, ready for '
               'weekly review.',
+          actions: [
+            if (payroll != null)
+              ModuleActionButton(
+                action: ModuleAction(
+                  label: 'Review payroll',
+                  icon: LucideIcons.arrowRight,
+                  onPressed: payroll,
+                ),
+              ),
+          ],
         ),
         ModuleTabBar(
           options: attendanceViewOptions(

@@ -6,6 +6,7 @@ import 'package:heavens_architecture/features/business_settings/domain/entities/
 import 'package:heavens_architecture/features/business_settings/presentation/widgets/form_actions.dart';
 import 'package:heavens_architecture/features/business_settings/presentation/widgets/member_role_field.dart';
 import 'package:heavens_architecture/shared/widgets/callout.dart';
+import 'package:heavens_architecture/shared/widgets/server_field_errors.dart';
 
 /// Changes a member's role or active state. Keeps the choices after a
 /// failed save, such as the server refusing to remove the last Owner.
@@ -37,7 +38,8 @@ class EditMemberForm extends StatefulWidget {
   State<EditMemberForm> createState() => _EditMemberFormState();
 }
 
-class _EditMemberFormState extends State<EditMemberForm> {
+class _EditMemberFormState extends State<EditMemberForm>
+    with ServerFieldErrors {
   UserRole? _role;
 
   /// Null until the Owner picks a state for a member shown as inactive.
@@ -46,9 +48,20 @@ class _EditMemberFormState extends State<EditMemberForm> {
   @override
   void initState() {
     super.initState();
+    initFieldErrors(widget.fieldErrors);
     final role = widget.member.role;
     _role = role == UserRole.unknown ? null : role;
     _isActive = widget.member.isActive ? true : null;
+  }
+
+  @override
+  void didUpdateWidget(EditMemberForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    syncFieldErrors(
+      previous: oldWidget.fieldErrors,
+      current: widget.fieldErrors,
+      submitFinished: oldWidget.isSubmitting && !widget.isSubmitting,
+    );
   }
 
   void _submit() {
@@ -81,8 +94,11 @@ class _EditMemberFormState extends State<EditMemberForm> {
         MemberRoleField(
           value: _role,
           enabled: enabled,
-          error: widget.fieldErrors['role'],
-          onChanged: (role) => setState(() => _role = role),
+          error: fieldError('role'),
+          onChanged: (role) {
+            clearFieldError('role');
+            setState(() => _role = role);
+          },
         ),
         if (widget.member.isActive)
           SwitchListTile(

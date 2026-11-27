@@ -108,6 +108,11 @@ Future<GoRouter> pumpFleetRoutes(
           'Workspace ${state.pathParameters[RouteParams.projectId]}',
         ),
       ),
+      GoRoute(
+        path: AppRoutes.fileViewer,
+        name: AppRoutes.fileViewerName,
+        builder: (context, state) => Text('File ${state.uri}'),
+      ),
     ],
   );
   addTearDown(router.dispose);

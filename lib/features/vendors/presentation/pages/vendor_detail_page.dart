@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:heavens_architecture/app/router/routes.dart';
 import 'package:heavens_architecture/core/utils/date_only.dart';
 import 'package:heavens_architecture/core/utils/extensions/context_extensions.dart';
+import 'package:heavens_architecture/features/cashbook/domain/entities/cashbook_enums.dart';
 import 'package:heavens_architecture/features/vendors/domain/entities/vendor.dart';
 import 'package:heavens_architecture/features/vendors/domain/entities/vendor_ledger_period.dart';
 import 'package:heavens_architecture/features/vendors/presentation/pages/vendor_dialogs.dart';
@@ -109,6 +110,23 @@ class VendorDetailPage extends ConsumerWidget {
           : null,
       onArchiveVendor: canManage && loaded != null
           ? () => _archive(context, ref, loaded)
+          : null,
+      onOpenCashbook: canManage
+          ? (sourceId, entryDate) {
+              final day = DateOnly.format(entryDate);
+              context.go(
+                handoffLocation(
+                  AppRoutes.cashbook,
+                  query: {
+                    CashbookQuery.sourceType: CashSourceTypes.vendorPayment,
+                    CashbookQuery.sourceId: sourceId,
+                    CashbookQuery.from: day,
+                    CashbookQuery.to: day,
+                  },
+                  returnTo: _returnHere(loaded),
+                ),
+              );
+            }
           : null,
     );
   }

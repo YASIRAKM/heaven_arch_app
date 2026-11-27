@@ -1,6 +1,8 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:heavens_architecture/core/error/failures.dart';
 import 'package:heavens_architecture/core/providers/retry_policy.dart';
+import 'package:heavens_architecture/core/sync/data_revision.dart';
+import 'package:heavens_architecture/core/sync/ledger_revision.dart';
 import 'package:heavens_architecture/core/usecase/paged.dart';
 import 'package:heavens_architecture/core/usecase/usecase.dart';
 import 'package:heavens_architecture/features/quotations/domain/entities/quotation.dart';
@@ -26,12 +28,20 @@ const int quotationProjectPageSize = PageRequest.maxPageSize;
 Future<List<QuotationSummary>> projectQuotations(
   Ref ref,
   String projectId,
-) async =>
-    _unwrap(await ref.watch(getProjectQuotationsProvider).call(projectId));
+) async {
+  ref.watch(ledgerRevisionProvider);
+  return _unwrap(await ref.watch(getProjectQuotationsProvider).call(projectId));
+}
 
 @Riverpod(retry: noAutoRetry)
-Future<Quotation> quotationDetail(Ref ref, String quotationId) async =>
-    _unwrap(await ref.watch(getQuotationProvider).call(quotationId));
+Future<Quotation> quotationDetail(Ref ref, String quotationId) async {
+  ref
+    ..watch(ledgerRevisionProvider)
+    ..watch(dataRevisionProvider(DataTopic.projects))
+    ..watch(dataRevisionProvider(DataTopic.clients))
+    ..watch(dataRevisionProvider(DataTopic.clientNames));
+  return _unwrap(await ref.watch(getQuotationProvider).call(quotationId));
+}
 
 @Riverpod(retry: noAutoRetry)
 Future<List<QuotationTemplate>> quotationTemplates(Ref ref) async => _unwrap(
@@ -39,18 +49,28 @@ Future<List<QuotationTemplate>> quotationTemplates(Ref ref) async => _unwrap(
 );
 
 @Riverpod(retry: noAutoRetry)
-Future<Paged<QuotationProject>> quotationProjectOptions(Ref ref) async =>
-    _unwrap(
-      await ref
-          .watch(searchQuotationProjectsProvider)
-          .call(const PageRequest(pageSize: quotationProjectPageSize)),
-    );
+Future<Paged<QuotationProject>> quotationProjectOptions(Ref ref) async {
+  ref
+    ..watch(dataRevisionProvider(DataTopic.projects))
+    ..watch(dataRevisionProvider(DataTopic.clients))
+    ..watch(dataRevisionProvider(DataTopic.clientNames));
+  return _unwrap(
+    await ref
+        .watch(searchQuotationProjectsProvider)
+        .call(const PageRequest(pageSize: quotationProjectPageSize)),
+  );
+}
 
 /// The project a quotation belongs to, for its closed state. A closed
 /// project refuses create, edit, approve and revise.
 @Riverpod(retry: noAutoRetry)
-Future<QuotationProject> quotationProject(Ref ref, String projectId) async =>
-    _unwrap(await ref.watch(getQuotationProjectProvider).call(projectId));
+Future<QuotationProject> quotationProject(Ref ref, String projectId) async {
+  ref
+    ..watch(dataRevisionProvider(DataTopic.projects))
+    ..watch(dataRevisionProvider(DataTopic.clients))
+    ..watch(dataRevisionProvider(DataTopic.clientNames));
+  return _unwrap(await ref.watch(getQuotationProjectProvider).call(projectId));
+}
 
 /// Completes with the value, or fails with the [Failure] itself. A future
 /// error rather than `throw`, because [Failure] is not an `Exception`.

@@ -69,7 +69,7 @@ void main() {
     ).thenAnswer((_) async => const Right(projects));
   });
 
-  Future<void> pumpAt(
+  Future<GoRouter> pumpAt(
     WidgetTester tester,
     String location, {
     UserRole? role = UserRole.owner,
@@ -84,6 +84,11 @@ void main() {
         ShellRoute(
           builder: (context, state, child) => Scaffold(body: child),
           routes: materialsRoutes(),
+        ),
+        GoRoute(
+          path: AppRoutes.fileViewer,
+          name: AppRoutes.fileViewerName,
+          builder: (context, state) => Text('File ${state.uri}'),
         ),
       ],
     );
@@ -104,6 +109,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    return router;
   }
 
   group('MaterialsPage', () {
@@ -404,6 +410,28 @@ void main() {
       verify(() => captures.reject(captureId, reason: 'Blurred')).called(1);
       expect(find.text('Capture rejected.'), findsOneWidget);
     });
+
+    testWidgets(
+      'tapping a source attachment opens the file viewer with returnTo',
+      (
+        tester,
+      ) async {
+        final router = await pumpAt(tester, detail());
+
+        await tester.scrollUntilVisible(
+          find.text('receipt.png'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('receipt.png'));
+        await tester.tap(find.text('receipt.png'));
+        await tester.pumpAndSettle();
+
+        final uri = router.routeInformationProvider.value.uri;
+        expect(uri.path, '/files/2c4beaba-2ea8-423f-92cb-fc266378de84');
+        expect(uri.queryParameters['returnTo'], detail());
+      },
+    );
   });
 }
 

@@ -97,12 +97,14 @@ class QuotationsListPage extends ConsumerWidget {
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final projectId = this.projectId;
     if (projectId == null) return;
-    final project = ref
-        .read(quotationProjectOptionsProvider)
-        .value
-        ?.items
-        .where((p) => p.id == projectId)
-        .firstOrNull;
+    final project =
+        ref.read(quotationProjectProvider(projectId)).value ??
+        ref
+            .read(quotationProjectOptionsProvider)
+            .value
+            ?.items
+            .where((p) => p.id == projectId)
+            .firstOrNull;
     final saved = await showQuotationBuilder(
       context,
       ref,

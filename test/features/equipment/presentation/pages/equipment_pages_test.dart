@@ -452,5 +452,32 @@ void main() {
         findsWidgets,
       );
     });
+
+    testWidgets('attachment field opens the file viewer with returnTo', (
+      tester,
+    ) async {
+      when(() => repository.getAssetExpense(any())).thenAnswer(
+        (_) async => Right<Failure, AssetExpense>(
+          siteExpense.copyWith(attachmentId: 'att-42'),
+        ),
+      );
+      final router = await pumpEquipmentRoutes(
+        tester,
+        location: '/operations/equipment/$siteExpenseId',
+        repository: repository,
+        lookup: lookup,
+        size: const Size(1280, 2400),
+      );
+
+      await tester.tap(find.text('View attached file'));
+      await tester.pumpAndSettle();
+
+      final uri = Uri.parse(equipmentLocationOf(router));
+      expect(uri.path, '/files/att-42');
+      expect(
+        uri.queryParameters['returnTo'],
+        '/operations/equipment/$siteExpenseId',
+      );
+    });
   });
 }

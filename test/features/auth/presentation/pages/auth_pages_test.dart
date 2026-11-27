@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:heavens_architecture/core/config/app_config.dart';
 import 'package:heavens_architecture/core/error/failures.dart';
+import 'package:heavens_architecture/core/providers/core_providers.dart';
 import 'package:heavens_architecture/core/session/user_role.dart';
 import 'package:heavens_architecture/features/auth/domain/entities/membership.dart';
 import 'package:heavens_architecture/features/auth/domain/entities/sign_in_credentials.dart';
@@ -51,6 +53,44 @@ void main() {
     );
 
     expect(find.textContaining('used elsewhere'), findsOneWidget);
+  });
+
+  testWidgets('SignInPage prefills sample credentials in debug dev mode', (
+    tester,
+  ) async {
+    await pump(tester, const SignInPage(), const SessionState.signedOut());
+
+    final fields = tester
+        .widgetList<TextFormField>(find.byType(TextFormField))
+        .toList();
+    expect(fields[0].controller?.text, 'owner@heavenarchitecture.local');
+    expect(fields[1].controller?.text, 'Owner@12345');
+  });
+
+  testWidgets('SignInPage leaves fields empty outside dev flavor', (
+    tester,
+  ) async {
+    await tester.pumpApp(
+      const SignInPage(),
+      overrides: [
+        appConfigProvider.overrideWithValue(
+          AppConfig.resolve(
+            flavor: 'staging',
+            apiBaseUrl: 'https://staging.example.com/api/v1',
+          ),
+        ),
+        authRepositoryProvider.overrideWithValue(repository),
+        sessionControllerProvider.overrideWith(
+          () => FakeSessionController(const SessionState.signedOut()),
+        ),
+      ],
+    );
+
+    final fields = tester
+        .widgetList<TextFormField>(find.byType(TextFormField))
+        .toList();
+    expect(fields[0].controller?.text, isEmpty);
+    expect(fields[1].controller?.text, isEmpty);
   });
 
   testWidgets('SignInPage shows the server message on a failed sign-in', (

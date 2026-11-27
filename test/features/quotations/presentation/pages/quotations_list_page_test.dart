@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:heavens_architecture/core/error/failures.dart';
 import 'package:heavens_architecture/core/session/user_role.dart';
+import 'package:heavens_architecture/core/usecase/paged.dart';
 import 'package:heavens_architecture/features/quotations/domain/entities/quotation.dart';
 import 'package:heavens_architecture/features/quotations/domain/entities/quotation_draft.dart';
 import 'package:heavens_architecture/features/quotations/domain/entities/quotation_summary.dart';
@@ -253,4 +254,37 @@ void main() {
     expect(buttonLabelled(tester, 'Create quotation').onPressed, isNull);
     verify(() => closed.getProject(projectId)).called(1);
   });
+
+  testWidgets(
+    'create resolves project name from quotationProjectProvider when absent '
+    'from project options',
+    (tester) async {
+      when(
+        () => repository.searchProjects(any()),
+      ).thenAnswer(
+        (_) async => const Right(
+          Paged(
+            items: [],
+            page: 1,
+            pageSize: 200,
+            totalCount: 0,
+            totalPages: 1,
+          ),
+        ),
+      );
+      await pumpQuotationsRoutes(
+        tester,
+        location: _listOfProject,
+        repository: repository,
+      );
+
+      await tester.tap(find.text('Create quotation').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Greenfield Residence · Northstar Homes'),
+        findsOneWidget,
+      );
+    },
+  );
 }

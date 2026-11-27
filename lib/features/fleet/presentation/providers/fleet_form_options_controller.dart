@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:heavens_architecture/core/providers/retry_policy.dart';
+import 'package:heavens_architecture/core/sync/data_revision.dart';
+import 'package:heavens_architecture/core/sync/ledger_revision.dart';
 import 'package:heavens_architecture/core/usecase/paged.dart';
 import 'package:heavens_architecture/core/usecase/usecase.dart';
 import 'package:heavens_architecture/features/fleet/domain/entities/fleet_lookup_option.dart';
@@ -30,6 +32,9 @@ final class FleetFormOptions {
 class FleetFormOptionsController extends _$FleetFormOptionsController {
   @override
   Future<FleetFormOptions> build() async {
+    ref
+      ..watch(ledgerRevisionProvider)
+      ..watch(dataRevisionProvider(DataTopic.projects));
     final vehiclesFuture = ref
         .watch(getVehiclesProvider)
         .call(

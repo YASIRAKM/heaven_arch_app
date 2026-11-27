@@ -178,7 +178,7 @@ final class VehicleListControllerProvider
 }
 
 String _$vehicleListControllerHash() =>
-    r'd9b8cb19ab640ecf2bc54d41690606a50cbe6171';
+    r'70d97d25d5b5c9d3c8eeac722ea46462615e908c';
 
 /// The vehicle register page (`GET /vehicles`). Rebuilds when the query
 /// changes, keeping the previous rows visible while it reloads.
@@ -265,7 +265,7 @@ final class ActiveVehicleCountControllerProvider
 }
 
 String _$activeVehicleCountControllerHash() =>
-    r'a46b95c779f0938f4020d2ed2cf012026d3dd908';
+    r'286fd02158b6243189b6d77116b18521dd08b16f';
 
 /// Count of active vehicles for the register's first metric.
 
@@ -333,7 +333,7 @@ final class FleetReportControllerProvider
 }
 
 String _$fleetReportControllerHash() =>
-    r'f5afce09a0f7958c487eaa980af684f840e50d52';
+    r'6118beb005aacfd013ae18027a948d6c9e8b6d17';
 
 /// Fleet income, costs and margin for a period (`GET /reports/vehicles`).
 

@@ -56,23 +56,38 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final weight = strong ? FontWeight.w700 : FontWeight.w500;
-    return Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: context.textTheme.bodyMedium?.copyWith(fontWeight: weight),
-          ),
-        ),
-        Text(
-          formatMoney(amount),
-          style: AppTypography.amount.copyWith(
-            fontWeight: weight,
-            color: context.colorScheme.onSurface,
-          ),
-        ),
-      ],
+    final labelText = Text(
+      label,
+      style: context.textTheme.bodyMedium?.copyWith(fontWeight: weight),
+    );
+    final amountText = Text(
+      formatMoney(amount),
+      style: AppTypography.amount.copyWith(
+        fontWeight: weight,
+        color: context.colorScheme.onSurface,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaledThreshold = MediaQuery.textScalerOf(context).scale(220);
+        if (constraints.maxWidth < scaledThreshold) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
+            children: [
+              labelText,
+              Align(alignment: Alignment.centerRight, child: amountText),
+            ],
+          );
+        }
+        return Row(
+          spacing: 12,
+          children: [
+            Expanded(child: labelText),
+            amountText,
+          ],
+        );
+      },
     );
   }
 }

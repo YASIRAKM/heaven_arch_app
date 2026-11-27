@@ -12,7 +12,7 @@
 | UI | Verified (2026-11-12, re-verified 2026-11-14; analyze and tests scoped to this feature) | [01-ui.md](01-ui.md) |
 | Logic | Verified (2026-11-16; analyze and tests scoped to this feature) | [02-logic.md](02-logic.md) |
 | Wiring | Verified (2026-11-16; analyze and tests scoped to this feature) | [03-wiring.md](03-wiring.md) |
-| Linked movements (phase 2) | Partial: cashbook side verified (2026-11-21, scoped); links from vendors, payroll and advances still open (R1) | [04-linked-movements.md](04-linked-movements.md) |
+| Linked movements (phase 2) | Verified: cashbook side plus links from vendors, payroll and advances (`R1`) | [04-linked-movements.md](04-linked-movements.md) |
 
 ## Decisions
 - 2026-11-11: the UI stage runs under the user's request to complete the app (Views only, no ledger logic). Logic
@@ -34,11 +34,11 @@
 - No reversal or void endpoint exists for manual cash entries or transfers, so corrections are not offered
   (open question in [02-logic.md](02-logic.md)).
 - Statement balance and variance for reconciliation are not in the API; only the reconciled flag is.
-- Linking a manual entry to a project needs a project picker; the projects domain does not exist yet, so manual
-  entries are sent with `projectId: null`.
+- Linking a manual entry to a project now offers an optional project picker bound through F15 (`feature_bindings.dart`
+  -> `ProjectsRepository?`).
 - Source drill-down (open the vendor payment, payroll payment, advance) needs ids the cashbook entry does not carry
   beyond `sourceId`; only the project link is offered.
 - 2026-11-21: a payment handoff opens the original movement rather than its reversal, and the entry details list
-  movements linked by the API's ids (other transfer leg, reversal, reversed entry). The links from vendors, payroll
-  and advances to the cashbook belong to those features and are **not built yet** (review R1 and follow-ups in
-  [04-linked-movements.md](04-linked-movements.md)).
+  movements linked by the API's ids (other transfer leg, reversal, reversed entry). Inbound cashbook handoffs from
+  vendors (`View in cashbook`), payroll (`View cashbook`), and advances (`Open cashbook`) are now wired in those
+  modules.

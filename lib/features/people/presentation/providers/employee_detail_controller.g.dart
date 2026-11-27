@@ -55,7 +55,7 @@ final class EmployeeDetailControllerProvider
 }
 
 String _$employeeDetailControllerHash() =>
-    r'1d848898a14d8817d97da4ec41f0bd3792c7bb6c';
+    r'eabc4f41e72840a6518fbd454eb31291fb0fa5a7';
 
 /// One employee, re-fetched from the id in the path.
 

@@ -478,6 +478,55 @@ final class AdvanceEmployeesFamily extends $Family
   String toString() => r'advanceEmployeesProvider';
 }
 
+/// Every cash account, including inactive ones so historical receipts and
+/// advances still resolve their account name.
+
+@ProviderFor(allCashAccounts)
+final allCashAccountsProvider = AllCashAccountsProvider._();
+
+/// Every cash account, including inactive ones so historical receipts and
+/// advances still resolve their account name.
+
+final class AllCashAccountsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<CashAccountOption>>,
+          List<CashAccountOption>,
+          FutureOr<List<CashAccountOption>>
+        >
+    with
+        $FutureModifier<List<CashAccountOption>>,
+        $FutureProvider<List<CashAccountOption>> {
+  /// Every cash account, including inactive ones so historical receipts and
+  /// advances still resolve their account name.
+  AllCashAccountsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: noAutoRetry,
+        name: r'allCashAccountsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$allCashAccountsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<CashAccountOption>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<CashAccountOption>> create(Ref ref) {
+    return allCashAccounts(ref);
+  }
+}
+
+String _$allCashAccountsHash() => r'5daf5c672e5b2beef16b2bf1b72e6c4b19b7757d';
+
 /// Active cash, bank and UPI accounts (Owner, Admin).
 
 @ProviderFor(cashAccounts)
@@ -522,4 +571,4 @@ final class CashAccountsProvider
   }
 }
 
-String _$cashAccountsHash() => r'1315eaf04e992db4be183c2a2de1a1b1c49bafd1';
+String _$cashAccountsHash() => r'e0ff8810e04102900be21381fb32887bc144dba5';

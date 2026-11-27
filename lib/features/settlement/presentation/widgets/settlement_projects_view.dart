@@ -23,6 +23,7 @@ class SettlementProjectsView extends StatelessWidget {
     required this.search,
     required this.onSearchChanged,
     required this.onOpenProject,
+    this.onClearFilters,
     this.onPageChanged,
     this.onRetry,
     super.key,
@@ -35,6 +36,7 @@ class SettlementProjectsView extends StatelessWidget {
   final String search;
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<SettlementProjectViewData> onOpenProject;
+  final VoidCallback? onClearFilters;
   final ValueChanged<int>? onPageChanged;
   final VoidCallback? onRetry;
 
@@ -105,10 +107,12 @@ class SettlementProjectsView extends StatelessWidget {
         ),
         isFiltered:
             search.trim().isNotEmpty || filter != SettlementProjectFilter.all,
-        onClearFilters: () {
-          onSearchChanged('');
-          onFilterChanged(SettlementProjectFilter.all);
-        },
+        onClearFilters:
+            onClearFilters ??
+            () {
+              onSearchChanged('');
+              onFilterChanged(SettlementProjectFilter.all);
+            },
         onPageChanged: onPageChanged,
       ),
       emptyCopy: const ModuleEmptyCopy(

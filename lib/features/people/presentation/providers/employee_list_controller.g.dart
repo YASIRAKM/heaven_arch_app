@@ -61,7 +61,7 @@ final class EmployeeListControllerProvider
 }
 
 String _$employeeListControllerHash() =>
-    r'6c71c1c60d41135103b1e7687018e4c7fa9329cd';
+    r'618afbfaa7f650411f4510104037c9887d44b942';
 
 /// One page of the directory for [query]. The query comes from the URL, so
 /// a filter, search or page change is a new family member and survives a

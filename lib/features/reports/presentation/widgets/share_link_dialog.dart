@@ -16,6 +16,7 @@ class ShareLinkDialog extends StatelessWidget {
     required this.state,
     required this.onCopyLink,
     required this.onClose,
+    this.onOpenLink,
     this.onRevoke,
     super.key,
   });
@@ -26,6 +27,7 @@ class ShareLinkDialog extends StatelessWidget {
   final String url;
   final ShareLinkState state;
   final ValueChanged<String> onCopyLink;
+  final ValueChanged<String>? onOpenLink;
   final VoidCallback onClose;
 
   /// Null when the link cannot be revoked here.
@@ -80,6 +82,7 @@ class ShareLinkDialog extends StatelessWidget {
             ReportLinkBox(
               label: 'Share link',
               link: url,
+              onOpen: onOpenLink == null ? null : () => onOpenLink!(url),
               onCopy: () => onCopyLink(url),
             ),
         ],

@@ -31,6 +31,7 @@ class VendorStatementTab extends StatelessWidget {
     required this.onRetry,
     required this.onOpenBill,
     required this.onOpenProject,
+    this.onOpenCashbook,
     super.key,
   });
 
@@ -41,6 +42,7 @@ class VendorStatementTab extends StatelessWidget {
   final VoidCallback onRetry;
   final ValueChanged<String> onOpenBill;
   final ValueChanged<String> onOpenProject;
+  final ValueChanged<VendorLedgerEntry>? onOpenCashbook;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +101,7 @@ class VendorStatementTab extends StatelessWidget {
                 entry: entry,
                 onOpenBill: onOpenBill,
                 onOpenProject: onOpenProject,
+                onOpenCashbook: onOpenCashbook,
               ),
             );
           },
@@ -200,22 +203,30 @@ class _EntryTile extends StatelessWidget {
     required this.entry,
     required this.onOpenBill,
     required this.onOpenProject,
+    this.onOpenCashbook,
   });
 
   final VendorLedgerEntry entry;
   final ValueChanged<String> onOpenBill;
   final ValueChanged<String> onOpenProject;
+  final ValueChanged<VendorLedgerEntry>? onOpenCashbook;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final wide = context.screenSizeClass == ScreenSize.expanded;
     final projectId = entry.projectId;
+    final openCashbook = onOpenCashbook;
     final links = [
       if (entry.isBillSource)
         TextButton(
           onPressed: () => onOpenBill(entry.sourceId),
           child: const Text('Open bill'),
+        ),
+      if (entry.isPaymentSource && openCashbook != null)
+        TextButton(
+          onPressed: () => openCashbook(entry),
+          child: const Text('View in cashbook'),
         ),
       if (projectId != null)
         TextButton(

@@ -18,6 +18,7 @@ List<RouteBase> payrollRoutes() => [
     name: AppRoutes.payrollName,
     builder: (context, state) => PayrollPage(
       query: PayrollListQuery.fromQuery(state.uri.queryParameters),
+      returnContext: ReturnContext.fromUri(state.uri),
     ),
     routes: [
       GoRoute(

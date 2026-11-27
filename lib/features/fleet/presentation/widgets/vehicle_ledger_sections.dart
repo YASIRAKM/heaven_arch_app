@@ -83,6 +83,7 @@ class VehicleEntriesCard extends StatelessWidget {
     required this.projectNames,
     required this.onOpenProject,
     this.onRetryProjectNames,
+    this.onOpenAttachment,
     this.onCorrect,
     this.onVoid,
     super.key,
@@ -92,6 +93,7 @@ class VehicleEntriesCard extends StatelessWidget {
   final AsyncValue<Map<String, String>> projectNames;
   final VoidCallback? onRetryProjectNames;
   final ValueChanged<String> onOpenProject;
+  final ValueChanged<String>? onOpenAttachment;
   final ValueChanged<VehicleTransaction>? onCorrect;
   final ValueChanged<VehicleTransaction>? onVoid;
 
@@ -135,6 +137,7 @@ class VehicleEntriesCard extends StatelessWidget {
                           ? null
                           : names[t.projectId] ?? 'Linked project',
                       onOpenProject: onOpenProject,
+                      onOpenAttachment: onOpenAttachment,
                       onCorrect: t.isVoided ? null : onCorrect,
                       onVoid: t.isVoided ? null : onVoid,
                     ),
@@ -223,6 +226,7 @@ class _EntryTile extends StatelessWidget {
     required this.entry,
     required this.projectName,
     required this.onOpenProject,
+    required this.onOpenAttachment,
     required this.onCorrect,
     required this.onVoid,
     super.key,
@@ -231,6 +235,7 @@ class _EntryTile extends StatelessWidget {
   final VehicleTransaction entry;
   final String? projectName;
   final ValueChanged<String> onOpenProject;
+  final ValueChanged<String>? onOpenAttachment;
   final ValueChanged<VehicleTransaction>? onCorrect;
   final ValueChanged<VehicleTransaction>? onVoid;
 
@@ -281,11 +286,25 @@ class _EntryTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (projectId != null && projectName != null)
-                  TextButton.icon(
-                    onPressed: () => onOpenProject(projectId),
-                    icon: const Icon(LucideIcons.externalLink, size: 14),
-                    label: Text(projectName),
+                if ((projectId != null && projectName != null) ||
+                    (entry.attachmentId != null && onOpenAttachment != null))
+                  Wrap(
+                    spacing: 4,
+                    children: [
+                      if (projectId != null && projectName != null)
+                        TextButton.icon(
+                          onPressed: () => onOpenProject(projectId),
+                          icon: const Icon(LucideIcons.externalLink, size: 14),
+                          label: Text(projectName),
+                        ),
+                      if (entry.attachmentId case final attachmentId?
+                          when onOpenAttachment != null)
+                        TextButton.icon(
+                          onPressed: () => onOpenAttachment!(attachmentId),
+                          icon: const Icon(LucideIcons.paperclip, size: 14),
+                          label: const Text('Open attachment'),
+                        ),
+                    ],
                   ),
               ],
             ),

@@ -164,4 +164,13 @@ void main() {
 
     expect(find.text('Try again'), findsOneWidget);
   });
+
+  testWidgets('a scoped matrix names the filtered employee', (tester) async {
+    await pump(tester, location: '$matrix&employeeId=e1');
+
+    expect(
+      find.text('This matrix is narrowed to Ravi Kumar.'),
+      findsOneWidget,
+    );
+  });
 }

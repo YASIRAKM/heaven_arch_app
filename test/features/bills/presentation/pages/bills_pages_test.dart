@@ -57,7 +57,7 @@ void main() {
     when(() => bills.getBill(any())).thenAnswer((_) async => Right(bill));
   });
 
-  Future<void> pumpAt(
+  Future<GoRouter> pumpAt(
     WidgetTester tester,
     String location, {
     UserRole? role = UserRole.owner,
@@ -72,6 +72,16 @@ void main() {
         ShellRoute(
           builder: (context, state, child) => Scaffold(body: child),
           routes: billsRoutes(),
+        ),
+        GoRoute(
+          path: AppRoutes.fileViewer,
+          name: AppRoutes.fileViewerName,
+          builder: (context, state) => Text('File ${state.uri}'),
+        ),
+        GoRoute(
+          path: AppRoutes.projectWorkspaceTab,
+          name: AppRoutes.projectWorkspaceTabName,
+          builder: (context, state) => Text('Project ${state.uri}'),
         ),
       ],
     );
@@ -90,6 +100,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    return router;
   }
 
   void stubBill(MaterialBill value) =>
@@ -526,6 +537,47 @@ void main() {
       await pumpAt(tester, detail());
 
       expect(find.text('Back to bills'), findsOneWidget);
+    });
+
+    testWidgets(
+      'tapping a source attachment opens the file viewer with returnTo',
+      (
+        tester,
+      ) async {
+        stubBill(bill.copyWith(attachments: capture.attachments));
+        final router = await pumpAt(tester, detail());
+
+        final receipt = find.text('receipt.png');
+        await tester.scrollUntilVisible(
+          receipt,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        while (tester.getCenter(receipt).dy > 850) {
+          await tester.drag(
+            find.byType(Scrollable).first,
+            const Offset(0, -250),
+          );
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(receipt);
+        await tester.pumpAndSettle();
+
+        final uri = router.routeInformationProvider.value.uri;
+        expect(uri.path, '/files/2c4beaba-2ea8-423f-92cb-fc266378de84');
+        expect(uri.queryParameters['returnTo'], detail());
+      },
+    );
+
+    testWidgets('Open project workspace preserves returnTo', (tester) async {
+      final router = await pumpAt(tester, detail());
+
+      await tester.tap(find.text('Open project workspace').first);
+      await tester.pumpAndSettle();
+
+      final uri = router.routeInformationProvider.value.uri;
+      expect(uri.path, '/projects/$projectId/workspace/bills');
+      expect(uri.queryParameters['returnTo'], detail());
     });
   });
 }

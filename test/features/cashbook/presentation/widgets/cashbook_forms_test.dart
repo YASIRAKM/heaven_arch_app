@@ -49,6 +49,25 @@ void main() {
       expect(values.get(form.entryDate), DateTime.utc(2026, 11, 11));
       expect(values.get(form.account), 'a1');
     });
+
+    test('adds an optional projectId field when projects are supplied', () {
+      final form = CashEntryForm(
+        accounts: _accounts,
+        projects: const [
+          ModuleOption(value: 'p1', label: 'Villa - Whitefield'),
+        ],
+      );
+
+      expect(_keys(form.fields), [
+        'direction',
+        'entryDate',
+        'accountId',
+        'amount',
+        'description',
+        'projectId',
+      ]);
+      expect(form.project?.required, isFalse);
+    });
   });
 
   group('CashTransferForm', () {

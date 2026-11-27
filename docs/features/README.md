@@ -9,7 +9,7 @@ Port of the WorkLedger product into this Flutter app.
 | API source (ASP.NET Core 10) | `../HeavenArchitecture` |
 | API contract | `../HeavenArchitecture/docs/api/` |
 
-Process: `.claude/rules/workflow.md` and `/feature-workflow`. Stages: `/port-react-ui`,
+Process: `.agents/rules/workflow.md` (and preserved `.claude/rules/workflow.md`) and `/feature-workflow`. Stages: `/port-react-ui`,
 `/port-dotnet-logic`, `/wire-feature`.
 
 ## Foundation
@@ -30,8 +30,8 @@ and review before feature work depends on it. Status is copied from each linked 
 | F10 | Shared widgets | Built. Visual fidelity check still to do | `PageHeader`, `MetricGrid`, `StatusBadge`, `Callout`, records table, form and state widgets | [Verified](foundation/f10-shared-widgets.md) |
 | F11 | Shell | Built: four destinations and 15 nested modules in the prototype's order (`app_navigation.dart`), role visibility. As of 2026-11-18 every module route mounts its real page; no `ModulePlaceholderPage` remains in `lib/` or `test/`. Account menu and sign-in guard added by Auth Wiring on 2026-11-19 | Four destinations and nested navigation | [Verified](foundation/f11-shell.md) |
 | F12 | Module UI kit | Built: `ModuleListScaffold<T>`, `RecordFormDialog`, `ConfirmActionDialog`, `RecordDetailScaffold<T>`, `WorkspaceScaffold`, URL handoff with a return link, `AsyncValueView`. Visual fidelity check still to do | Typed list, form, detail, workspace and handoff pieces | [Verified](foundation/f12-module-kit.md) |
-| F13 | Cross-module refresh | Built 2026-11-18: core `LedgerRevision` signal. Money and ledger writers bump it after the server confirms; ledger-derived reads in projects, clients, cashbook, advances, vendors, settlement and reports watch it. Fixes payroll R2 | One signal so a write in one module refreshes the others | [Verified (2026-11-18)](foundation/f13-ledger-revision.md) |
-| F14 | Files and links | Built 2026-11-20: `file_picker` 13.4.0 and `url_launcher` 6.3.2 (both six-platform) behind `FilePickerService`, `FileSaver`, `ExternalLinkLauncher` and `FileDownloader` (authenticated PDF download over the new `ApiClient.getBytes`, then save). Fakes in `test/helpers/file_fakes.dart`. Not yet used by features; macOS entitlements still to add | Pick files as bytes, save PDFs, open export and share links | [Verified (2026-11-20)](foundation/f14-files-links.md) |
+| F13 | Cross-module refresh | Built 2026-11-18: core `LedgerRevision` signal. Money and ledger writers bump it after the server confirms; ledger-derived reads in projects, clients, cashbook, advances, vendors, settlement, reports, quotations, people, fleet and equipment watch it. Fixes payroll R2 | One signal so a write in one module refreshes the others | [Verified (2026-11-18)](foundation/f13-ledger-revision.md) |
+| F14 | Files and links | Built 2026-11-20: `file_picker` 13.4.0 and `url_launcher` 6.3.2 (both six-platform) behind `FilePickerService`, `FileSaver`, `ExternalLinkLauncher` and `FileDownloader` (authenticated PDF download over the new `ApiClient.getBytes`, then save). Fakes in `test/helpers/file_fakes.dart`. Adopted across files, projects, materials, bills, quotations, payroll, settlement, reports, fleet and equipment (`Open link` / `Open attachment` / file viewer); macOS entitlements still to add | Pick files as bytes, save PDFs, open export and share links | [Verified (2026-11-20)](foundation/f14-files-links.md) |
 | F15 | Architecture cleanup | Built 2026-11-21: no feature imports another feature's data, presentation or di; clients, settlement and bills reach projects/materials through repository interfaces bound in `lib/app/di/feature_bindings.dart`. Shared helpers moved to `core/json`, `core/providers/retry_policy.dart`, `shared/state`, `shared/projects`, `shared/bills`, `shared/widgets/load_notice.dart`. Query keys in `routes.dart`; `returned` markers gone | Clean Architecture boundaries | [Verified (2026-11-21)](foundation/f15-architecture-cleanup.md) |
 
 Order: F1 to F4 and F8 unblock logic. F5 unblocks anything live. F9 to F11 unblock UI.
@@ -100,7 +100,7 @@ Collected from every stage doc and lane result on 2026-11-18. None is answered y
    or PDF, attachments, plan uploads, fleet and equipment attachments) and a URL launcher or file save (report and
    payroll PDFs, settlement certificate, quotation PDF, bill source files)? Today links are copied instead.
    **Answered by user on 2026-11-19 (direct answer): yes, behind core interfaces.** Services built in F14
-   ([f14-files-links.md](foundation/f14-files-links.md)); features still to adopt them.
+   ([f14-files-links.md](foundation/f14-files-links.md)) and adopted across files, projects, materials, bills, quotations, payroll, settlement, reports, fleet and equipment.
 4. **Public download links.** Export and share links come back as server-relative paths and are made absolute with
    the configured API base URL. Is that right if the API is served from a different public host?
 
@@ -145,8 +145,7 @@ Collected from every stage doc and lane result on 2026-11-18. None is answered y
 - ~~Architecture deviations, query keys into `routes.dart`, `returned` markers.~~ Done in F15 (2026-11-21,
   [f15-architecture-cleanup.md](foundation/f15-architecture-cleanup.md)). Per-feature `Either` unwrap helpers remain
   (optional consolidation).
-- Cross-module links: project workspace to `/money/quotations?projectId=` and to the pre-filtered project statement in
-  reports; attendance to the payroll week; vendors, payroll and advances to the matching cashbook movement.
+- ~~Cross-module links: project workspace to `/money/quotations?projectId=` and to the pre-filtered project statement in reports; attendance to the payroll week; vendors, payroll and advances to the matching cashbook movement.~~ Wired across project workspace, quotations, reports, attendance (`Review payroll`), vendors (`View in cashbook`), payroll (`View cashbook`), advances (`Open cashbook`), bill/capture source files, fleet/equipment attachments, and cashbook optional project link.
 - Searchable pickers where only the first 200 employees or projects load (attendance, payroll, reports, fleet).
-- Add an import-boundary check to `/verify`.
+- ~~Add an import-boundary check to `/verify`.~~ Done (`.agents/skills/verify/check_boundaries.ps1`).
 - Live API checks as Owner and Site Supervisor (F5 is now built), and side-by-side visual checks against the prototype.

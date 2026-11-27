@@ -24,6 +24,12 @@
   - Module UI Kit (`lib/shared/widgets/module/`): `ModulePageFrame` (`NestedScrollView` with `_MinHeightBody`), `ModuleListScaffold`, `RecordsTable` (lazy card list on compact, `RecordsMediumLayout.cards` or `.table` on medium, horizontal-scroll semantic table with arrow-key scroll on expanded), `RecordDetailScaffold`, `WorkspaceScaffold`, `ModuleDialogFrame` (`Dialog.fullscreen` + `SafeArea` + pinned bottom actions on compact, modal dialog + `Ctrl/Cmd+Enter` on medium/expanded), `RecordFormDialog` (responsive 1/2-col `_FieldGrid`, server field errors, `IdempotencyKeyTracker`), `ConfirmActionDialog`.
   - Shared `testLayoutMatrix` (`test/helpers/layout_matrix.dart`): Tests `320x800`, `800x800`, `1280x800` × `1.0`/`2.0` text scale × `light`/`dark`, plus `320x480` scale `2.0` and `320x640` scale `2.0` with `300px` keyboard inset.
 
-### Responsive Status
+### Responsive Status & Baseline Verification (2026-11-26)
 - Bottom `NavigationBar` order (`Clients`, `Projects`, `Operations`, `Money`), compact `SafeArea(bottom: false)` wrapping, tablet labeled rail (`NavigationRailLabelType.all`), and full-screen mobile dialogs are implemented in shared infrastructure.
-- Architecture boundary script (`.agents/skills/verify/check_boundaries.ps1`) passes (`exit code: 0`) and `dart format` passes (`1881 files, 0 changed`).
+- `C:\flutter\bin\dart.bat format --output=none --set-exit-if-changed lib test`: `Formatted 1881 files (0 changed) in 8.56 seconds.` (`exit 0`)
+- `.agents/skills/verify/check_boundaries.ps1`: `PASS: no import-boundary violations.` (`exit 0`)
+- `flutter analyze`: `No issues found! (ran in 118.6s)` (`exit 0`)
+- `flutter test`: `10:54 +3722: All tests passed!` (`exit 0`)
+- `flutter build web`: `√ Built build\web` (Wasm dry run succeeded, `98.8s`, `exit 0`)
+- `flutter build windows`: `√ Built build\windows\x64\runner\Release\heavens_architecture.exe` (`59.7s`, `exit 0`)
+- iOS and macOS builds: Not verified (cannot build on this Windows machine).

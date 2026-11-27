@@ -137,4 +137,16 @@ void main() {
 
     expect(locationOf(router), '/projects/$projectId/workspace/ledger');
   });
+
+  testWidgets('clear client filter chip clears clientId from URL', (
+    tester,
+  ) async {
+    final router = await pump(tester, location: '/projects?clientId=c-1');
+
+    expect(find.text('Clear client filter'), findsOneWidget);
+    await tester.tap(find.text('Clear client filter'));
+    await tester.pumpAndSettle();
+
+    expect(locationOf(router), '/projects');
+  });
 }

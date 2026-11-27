@@ -188,9 +188,15 @@ class BillDetailPage extends ConsumerWidget {
             // The project workspace's Bills tab (`WorkspaceTab.bills.slug`).
             RouteParams.tab: 'bills',
           },
+          queryParameters: here.toQueryParameters(),
         ),
         null => null,
       },
+      onOpenAttachment: (file) => context.goNamed(
+        AppRoutes.fileViewerName,
+        pathParameters: {RouteParams.fileId: file.id},
+        queryParameters: here.toQueryParameters(),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:heavens_architecture/core/providers/retry_policy.dart';
+import 'package:heavens_architecture/core/sync/ledger_revision.dart';
 import 'package:heavens_architecture/core/usecase/paged.dart';
 import 'package:heavens_architecture/features/fleet/domain/entities/fleet_enums.dart';
 import 'package:heavens_architecture/features/fleet/domain/entities/fleet_params.dart';
@@ -59,6 +60,7 @@ class VehicleListQueryController extends _$VehicleListQueryController {
 class VehicleListController extends _$VehicleListController {
   @override
   Future<Paged<Vehicle>> build(VehicleStatus? status) async {
+    ref.watch(ledgerRevisionProvider);
     final page = ref.watch(vehicleListQueryControllerProvider(status));
     final result = await ref
         .watch(getVehiclesProvider)
@@ -72,6 +74,7 @@ class VehicleListController extends _$VehicleListController {
 class ActiveVehicleCountController extends _$ActiveVehicleCountController {
   @override
   Future<int> build() async {
+    ref.watch(ledgerRevisionProvider);
     final result = await ref
         .watch(getVehiclesProvider)
         .call(
@@ -89,6 +92,7 @@ class ActiveVehicleCountController extends _$ActiveVehicleCountController {
 class FleetReportController extends _$FleetReportController {
   @override
   Future<FleetReport> build(FleetPeriod period) async {
+    ref.watch(ledgerRevisionProvider);
     final result = await ref.watch(getFleetReportProvider).call(period);
     return fleetResult(result);
   }

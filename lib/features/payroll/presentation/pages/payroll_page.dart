@@ -18,6 +18,7 @@ import 'package:heavens_architecture/features/payroll/presentation/providers/pay
 import 'package:heavens_architecture/features/payroll/presentation/widgets/payroll_deductions_list_view.dart';
 import 'package:heavens_architecture/features/payroll/presentation/widgets/payroll_runs_list_view.dart';
 import 'package:heavens_architecture/shared/widgets/async_value_view.dart';
+import 'package:heavens_architecture/shared/widgets/module/module_handoff.dart';
 
 /// Text shown after a confirmed payroll write.
 String payrollResultMessage(PayrollActionKind kind) => switch (kind) {
@@ -39,13 +40,17 @@ String payrollResultMessage(PayrollActionKind kind) => switch (kind) {
 /// `/money/payroll`: binds the run and deduction lists to their
 /// controllers. The view, status and page live in the URL query.
 class PayrollPage extends ConsumerWidget {
-  const PayrollPage({required this.query, super.key});
+  const PayrollPage({required this.query, this.returnContext, super.key});
 
   final PayrollListQuery query;
+  final ReturnContext? returnContext;
 
   void _go(BuildContext context, PayrollListQuery next) => context.goNamed(
     AppRoutes.payrollName,
-    queryParameters: next.toQuery(),
+    queryParameters: {
+      ...next.toQuery(),
+      ...?returnContext?.toQueryParameters(),
+    },
   );
 
   void _changeView(BuildContext context, PayrollListView view) =>
@@ -59,12 +64,14 @@ class PayrollPage extends ConsumerWidget {
     return switch (query.view) {
       PayrollListView.runs => _RunsBinding(
         query: query,
+        returnContext: returnContext,
         canManage: canManage,
         onGo: (next) => _go(context, next),
         onViewChanged: (view) => _changeView(context, view),
       ),
       PayrollListView.deductions => _DeductionsBinding(
         query: query,
+        returnContext: returnContext,
         canManage: canManage,
         onGo: (next) => _go(context, next),
         onViewChanged: (view) => _changeView(context, view),
@@ -78,12 +85,14 @@ const _roleReason = 'Only an Owner or Administrator can manage payroll.';
 class _RunsBinding extends ConsumerWidget {
   const _RunsBinding({
     required this.query,
+    required this.returnContext,
     required this.canManage,
     required this.onGo,
     required this.onViewChanged,
   });
 
   final PayrollListQuery query;
+  final ReturnContext? returnContext;
   final bool canManage;
   final ValueChanged<PayrollListQuery> onGo;
   final ValueChanged<PayrollListView> onViewChanged;
@@ -108,6 +117,9 @@ class _RunsBinding extends ConsumerWidget {
       ..goNamed(
         AppRoutes.payrollRunDetailName,
         pathParameters: {RouteParams.runId: runId},
+        queryParameters: {
+          ...?returnContext?.toQueryParameters(),
+        },
       );
   }
 
@@ -141,10 +153,13 @@ class _RunsBinding extends ConsumerWidget {
     } else {
       disabledReason = null;
     }
+    final back = returnContext;
     return PayrollRunsListView(
       runs: runs,
       filter: query.filter,
       handoffWeek: query.handoffWeek,
+      returnContext: back,
+      onReturn: back == null ? null : () => context.go(back.path),
       onViewChanged: onViewChanged,
       onFilterChanged: (filter) =>
           onGo(query.copyWith(filter: filter, page: 1)),
@@ -152,6 +167,9 @@ class _RunsBinding extends ConsumerWidget {
       onOpenRun: (run) => context.goNamed(
         AppRoutes.payrollRunDetailName,
         pathParameters: {RouteParams.runId: run.id},
+        queryParameters: {
+          ...?back?.toQueryParameters(),
+        },
       ),
       onRetry: () => ref.invalidate(payrollRunsControllerProvider(runsQuery)),
       onGenerate: disabledReason == null && startsOn != null
@@ -171,12 +189,14 @@ class _RunsBinding extends ConsumerWidget {
 class _DeductionsBinding extends ConsumerWidget {
   const _DeductionsBinding({
     required this.query,
+    required this.returnContext,
     required this.canManage,
     required this.onGo,
     required this.onViewChanged,
   });
 
   final PayrollListQuery query;
+  final ReturnContext? returnContext;
   final bool canManage;
   final ValueChanged<PayrollListQuery> onGo;
   final ValueChanged<PayrollListView> onViewChanged;
@@ -227,8 +247,11 @@ class _DeductionsBinding extends ConsumerWidget {
     final deductions = ref.watch(
       payrollDeductionsControllerProvider(query.page),
     );
+    final back = returnContext;
     return PayrollDeductionsListView(
       deductions: deductions,
+      returnContext: back,
+      onReturn: back == null ? null : () => context.go(back.path),
       onViewChanged: onViewChanged,
       onPageChanged: (page) => onGo(query.copyWith(page: page)),
       onOpenDeduction: (d) => unawaited(_open(context, ref, d)),

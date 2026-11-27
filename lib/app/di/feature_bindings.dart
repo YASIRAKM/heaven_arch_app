@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:heavens_architecture/features/bills/presentation/providers/bills_providers.dart';
+import 'package:heavens_architecture/features/cashbook/presentation/providers/cashbook_projects_link.dart';
 import 'package:heavens_architecture/features/clients/presentation/providers/projects_module_link.dart';
 import 'package:heavens_architecture/features/materials/di/materials_providers.dart';
 import 'package:heavens_architecture/features/projects/presentation/providers/projects_providers.dart';
@@ -26,5 +27,9 @@ final List<Override> featureBindings = [
   // Bills review: the materials feature's material bill repository.
   billsMaterialBillRepositoryProvider.overrideWith(
     (ref) => ref.watch(materialBillRepositoryProvider),
+  ),
+  // Cashbook: optional project attribution on manual cash movements.
+  cashbookProjectsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(projectsRepositoryProvider),
   ),
 ];

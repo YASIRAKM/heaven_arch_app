@@ -167,6 +167,8 @@ class SettlementDetailView extends StatelessWidget {
                   label: 'Finalized',
                   value: _dateTime(s.finalizedAtUtc),
                 ),
+                if (s.hasRecordedApprover)
+                  const DetailField(label: 'Approver', value: 'Recorded'),
                 DetailField(
                   label: 'Certificate',
                   value: s.hasCertificate

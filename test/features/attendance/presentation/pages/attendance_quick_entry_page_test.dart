@@ -108,6 +108,18 @@ void main() {
     expect(uri.queryParameters['date'], '2026-10-29');
   });
 
+  testWidgets('offers Review payroll handoff for Owner', (tester) async {
+    final router = await pump(tester);
+
+    expect(find.text('Review payroll'), findsOneWidget);
+    await tester.tap(find.text('Review payroll'));
+    await tester.pumpAndSettle();
+
+    final uri = Uri.parse(locationOf(router));
+    expect(uri.path, '/money/payroll');
+    expect(uri.queryParameters['week'], '2026-10-29');
+  });
+
   testWidgets('saves only the chosen rows and shows the server counts', (
     tester,
   ) async {

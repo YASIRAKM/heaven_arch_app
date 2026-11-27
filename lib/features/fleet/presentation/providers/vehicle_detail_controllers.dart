@@ -1,4 +1,5 @@
 import 'package:heavens_architecture/core/providers/retry_policy.dart';
+import 'package:heavens_architecture/core/sync/ledger_revision.dart';
 import 'package:heavens_architecture/features/fleet/domain/entities/fleet_params.dart';
 import 'package:heavens_architecture/features/fleet/domain/entities/vehicle.dart';
 import 'package:heavens_architecture/features/fleet/domain/entities/vehicle_ledger.dart';
@@ -13,6 +14,7 @@ part 'vehicle_detail_controllers.g.dart';
 class VehicleDetailController extends _$VehicleDetailController {
   @override
   Future<Vehicle> build(String vehicleId) async {
+    ref.watch(ledgerRevisionProvider);
     final result = await ref.watch(getVehicleProvider).call(vehicleId);
     return fleetResult(result);
   }
@@ -23,6 +25,7 @@ class VehicleDetailController extends _$VehicleDetailController {
 class VehicleLedgerController extends _$VehicleLedgerController {
   @override
   Future<VehicleLedger> build(VehicleLedgerQuery query) async {
+    ref.watch(ledgerRevisionProvider);
     final result = await ref.watch(getVehicleLedgerProvider).call(query);
     return fleetResult(result);
   }

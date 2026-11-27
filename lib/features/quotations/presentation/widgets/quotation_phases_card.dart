@@ -6,7 +6,6 @@ import 'package:heavens_architecture/features/quotations/domain/entities/quotati
 import 'package:heavens_architecture/features/quotations/domain/entities/quotation_phase.dart';
 import 'package:heavens_architecture/features/quotations/presentation/models/quotation_labels.dart';
 import 'package:heavens_architecture/shared/formatting/money_format.dart';
-import 'package:heavens_architecture/shared/responsive/breakpoints.dart';
 import 'package:heavens_architecture/shared/widgets/module/surface_card.dart';
 
 /// The saved cost structure (React `QuotationPreview` phase table and summary,
@@ -20,30 +19,36 @@ class QuotationPhasesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = context.screenSizeClass != ScreenSize.compact;
     return SurfaceCard(
       title: 'Cost structure',
       subtitle: 'Revision v${quotation.version} · calculated by the server',
       footnote:
           'Approval adds approved quotation credit to the project. It does '
           'not record a cash receipt.',
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            if (quotation.phases.isEmpty)
-              Text(
-                'This quotation has no phases.',
-                style: context.textTheme.bodyMedium,
-              ),
-            for (final (index, phase) in quotation.phases.indexed)
-              _PhaseBlock(number: index + 1, phase: phase, wide: wide),
-            const Divider(height: 1),
-            _Totals(quotation: quotation),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide =
+              constraints.maxWidth >=
+              MediaQuery.textScalerOf(context).scale(640);
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                if (quotation.phases.isEmpty)
+                  Text(
+                    'This quotation has no phases.',
+                    style: context.textTheme.bodyMedium,
+                  ),
+                for (final (index, phase) in quotation.phases.indexed)
+                  _PhaseBlock(number: index + 1, phase: phase, wide: wide),
+                const Divider(height: 1),
+                _Totals(quotation: quotation),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

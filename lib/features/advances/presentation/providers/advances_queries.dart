@@ -83,13 +83,20 @@ Future<Paged<AdvanceEmployee>> advanceEmployees(
   );
 }
 
+/// Every cash account, including inactive ones so historical receipts and
+/// advances still resolve their account name.
+@Riverpod(retry: noAutoRetry)
+Future<List<CashAccountOption>> allCashAccounts(Ref ref) async {
+  ref.watch(ledgerRevisionProvider);
+  return advanceValue(
+    await ref.watch(listCashAccountsProvider).call(const NoParams()),
+  );
+}
+
 /// Active cash, bank and UPI accounts (Owner, Admin).
 @Riverpod(retry: noAutoRetry)
 Future<List<CashAccountOption>> cashAccounts(Ref ref) async {
-  ref.watch(ledgerRevisionProvider);
-  final all = advanceValue(
-    await ref.watch(listCashAccountsProvider).call(const NoParams()),
-  );
+  final all = await ref.watch(allCashAccountsProvider.future);
   return [
     for (final a in all)
       if (a.isActive) a,

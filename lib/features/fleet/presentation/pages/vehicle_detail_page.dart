@@ -81,6 +81,14 @@ class VehicleDetailPage extends ConsumerWidget {
           ),
         ),
       ),
+      onOpenAttachment: (attachmentId) => context.goNamed(
+        AppRoutes.fileViewerName,
+        pathParameters: {RouteParams.fileId: attachmentId},
+        queryParameters: ReturnContext(
+          path: GoRouterState.of(context).uri.toString(),
+          label: current?.name ?? 'vehicle',
+        ).toQueryParameters(),
+      ),
       onEditVehicle: canManage && current != null
           ? () => unawaited(showVehicleEditor(context, existing: current))
           : null,

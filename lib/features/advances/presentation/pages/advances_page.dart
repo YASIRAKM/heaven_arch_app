@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heavens_architecture/app/router/routes.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
+import 'package:heavens_architecture/core/utils/date_only.dart';
 import 'package:heavens_architecture/features/advances/domain/entities/advance_enums.dart';
 import 'package:heavens_architecture/features/advances/domain/entities/advance_parties.dart';
 import 'package:heavens_architecture/features/advances/domain/entities/client_advance.dart';
@@ -16,6 +17,7 @@ import 'package:heavens_architecture/features/advances/presentation/widgets/adva
 import 'package:heavens_architecture/features/advances/presentation/widgets/advance_labels.dart';
 import 'package:heavens_architecture/features/advances/presentation/widgets/client_receipts_view.dart';
 import 'package:heavens_architecture/features/advances/presentation/widgets/employee_advances_view.dart';
+import 'package:heavens_architecture/features/cashbook/domain/entities/cashbook_enums.dart';
 import 'package:heavens_architecture/shared/formatting/date_format.dart';
 import 'package:heavens_architecture/shared/formatting/money_format.dart';
 import 'package:heavens_architecture/shared/widgets/module/detail_field_list.dart';
@@ -162,12 +164,25 @@ class _AdvancesPageState extends ConsumerState<AdvancesPage> {
     ),
   );
 
-  void _openCashbook() => context.go(
-    GoRouter.of(context).namedLocation(
-      AppRoutes.cashbookName,
-      queryParameters: _here.toQueryParameters(),
-    ),
-  );
+  void _openCashbook({
+    required String sourceType,
+    required String sourceId,
+    required DateTime date,
+  }) {
+    final day = DateOnly.format(date);
+    context.go(
+      GoRouter.of(context).namedLocation(
+        AppRoutes.cashbookName,
+        queryParameters: {
+          CashbookQuery.sourceType: sourceType,
+          CashbookQuery.sourceId: sourceId,
+          CashbookQuery.from: day,
+          CashbookQuery.to: day,
+          ..._here.toQueryParameters(),
+        },
+      ),
+    );
+  }
 
   void _showSnack(
     String message, {
@@ -230,11 +245,10 @@ class _AdvancesPageState extends ConsumerState<AdvancesPage> {
   }
 
   String _accountName(String id) {
-    final account = ref
-        .read(cashAccountsProvider)
-        .value
-        ?.where((a) => a.id == id)
-        .firstOrNull;
+    final all =
+        ref.read(allCashAccountsProvider).value ??
+        ref.read(cashAccountsProvider).value;
+    final account = all?.where((a) => a.id == id).firstOrNull;
     return account == null ? '—' : '${account.name} · ${account.type.label}';
   }
 
@@ -273,7 +287,11 @@ class _AdvancesPageState extends ConsumerState<AdvancesPage> {
             icon: LucideIcons.wallet,
             onPressed: () {
               Navigator.of(dialogContext).pop();
-              _openCashbook();
+              _openCashbook(
+                sourceType: CashSourceTypes.clientAdvance,
+                sourceId: r.id,
+                date: r.receivedDate,
+              );
             },
           ),
       ],
@@ -303,6 +321,19 @@ class _AdvancesPageState extends ConsumerState<AdvancesPage> {
         DetailField(label: 'Recorded', value: formatDateTime(a.createdAtUtc)),
       ],
       actions: [
+        if (p.canSeeCashAccounts)
+          ModuleAction(
+            label: 'Open cashbook',
+            icon: LucideIcons.wallet,
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _openCashbook(
+                sourceType: CashSourceTypes.employeeAdvance,
+                sourceId: a.id,
+                date: a.advanceDate,
+              );
+            },
+          ),
         if (p.canCancelEmployeeAdvance && a.isCancellable)
           ModuleAction(
             label: 'Cancel advance',
@@ -335,7 +366,9 @@ class _AdvancesPageState extends ConsumerState<AdvancesPage> {
     final permissions = AdvancePermissions(ref.watch(currentUserRoleProvider));
     if (permissions.canSeeCashAccounts) {
       // Keeps the account list warm for the forms and detail.
-      ref.watch(cashAccountsProvider);
+      ref
+        ..watch(cashAccountsProvider)
+        ..watch(allCashAccountsProvider);
     }
     return switch (_flow) {
       AdvanceFlow.client => _client(permissions),

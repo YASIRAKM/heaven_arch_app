@@ -25,8 +25,8 @@ final class ReportTableColumn<T> {
 /// A titled report table inside a scrolling report preview.
 ///
 /// Rows are a lazy `SliverList`, so a long ledger is never laid out at once
-/// (`flutter-quality.md`). Compact screens get labelled cards; medium and
-/// expanded get table rows.
+/// (`flutter-quality.md`). Compact and medium screens get labelled cards;
+/// expanded screens get table rows so dense multi-column reports never cramp.
 class ReportTableSliver<T> extends StatelessWidget {
   const ReportTableSliver({
     required this.title,
@@ -54,7 +54,7 @@ class ReportTableSliver<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
-    final asTable = context.screenSizeClass != ScreenSize.compact;
+    final asTable = context.screenSizeClass == ScreenSize.expanded;
     final footnote = this.footnote;
     return DecoratedSliver(
       decoration: BoxDecoration(

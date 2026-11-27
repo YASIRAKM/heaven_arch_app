@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:heavens_architecture/core/providers/retry_policy.dart';
+import 'package:heavens_architecture/core/sync/data_revision.dart';
+import 'package:heavens_architecture/core/sync/ledger_revision.dart';
 import 'package:heavens_architecture/core/usecase/usecase.dart';
 import 'package:heavens_architecture/features/equipment/domain/entities/equipment_lookup_option.dart';
 import 'package:heavens_architecture/features/equipment/presentation/providers/equipment_controllers.dart';
@@ -30,6 +32,9 @@ final class EquipmentFormOptions {
 class EquipmentFormOptionsController extends _$EquipmentFormOptionsController {
   @override
   Future<EquipmentFormOptions> build() async {
+    ref
+      ..watch(ledgerRevisionProvider)
+      ..watch(dataRevisionProvider(DataTopic.projects));
     const none = NoParams();
     final projects = ref.watch(getEquipmentProjectOptionsProvider).call(none);
     final vehicles = ref.watch(getEquipmentVehicleOptionsProvider).call(none);

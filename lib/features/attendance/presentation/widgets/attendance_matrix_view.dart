@@ -36,6 +36,7 @@ class AttendanceMatrixView extends StatelessWidget {
     required this.onRetry,
     this.onRecord,
     this.onReviewPayroll,
+    this.scopeLabel,
     this.returnContext,
     this.onReturn,
     super.key,
@@ -59,6 +60,9 @@ class AttendanceMatrixView extends StatelessWidget {
 
   /// Null hides the payroll handoff (Owner and Administrator only).
   final VoidCallback? onReviewPayroll;
+
+  /// Name of the filtered employee or project when the matrix is scoped.
+  final String? scopeLabel;
   final ReturnContext? returnContext;
   final VoidCallback? onReturn;
 
@@ -101,7 +105,7 @@ class AttendanceMatrixView extends StatelessWidget {
             child: ReturnLink(returnContext: back, onPressed: returnTap),
           ),
         if (query.employeeId != null || query.projectId != null)
-          _MatrixScopeNotice(onClear: onClearScope),
+          _MatrixScopeNotice(scopeLabel: scopeLabel, onClear: onClearScope),
         if (data != null && !data.isComplete)
           Callout(
             tone: CalloutTone.warning,
@@ -210,18 +214,22 @@ class _WeekBar extends StatelessWidget {
 
 /// A matrix narrowed to one employee or project, with the way back to all.
 class _MatrixScopeNotice extends StatelessWidget {
-  const _MatrixScopeNotice({required this.onClear});
+  const _MatrixScopeNotice({required this.scopeLabel, required this.onClear});
 
+  final String? scopeLabel;
   final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
+    final label = scopeLabel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        const Callout(
-          message: 'This matrix is narrowed to one employee or project.',
+        Callout(
+          message: label == null
+              ? 'This matrix is narrowed to one employee or project.'
+              : 'This matrix is narrowed to $label.',
         ),
         TextButton(onPressed: onClear, child: const Text('Show everyone')),
       ],

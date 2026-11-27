@@ -34,5 +34,9 @@ abstract class VendorLedgerEntry with _$VendorLedgerEntry {
   /// Source type of an opening-balance entry (`LedgerSources.VendorOpening`).
   static const vendorOpeningSource = 'VendorOpeningBalance';
 
+  /// Source type of a vendor payment (`LedgerSources.VendorPayment`).
+  static const vendorPaymentSource = 'VendorPayment';
+
   bool get isBillSource => sourceType == materialBillSource;
+  bool get isPaymentSource => sourceType == vendorPaymentSource;
 }

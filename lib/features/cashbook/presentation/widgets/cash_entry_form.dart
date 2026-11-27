@@ -10,19 +10,35 @@ import 'package:heavens_architecture/shared/widgets/module/module_option.dart';
 /// The prototype's source type, party reference and payment method have no
 /// API field and are not asked for.
 final class CashEntryForm {
-  CashEntryForm({required List<ModuleOption<String>> accounts})
-    : account = SelectFieldSpec<String>(
-        key: 'accountId',
-        label: 'Account',
-        required: true,
-        options: accounts,
-        helperText: 'Active cash, bank or UPI account',
-      ),
-      entryDate = DateFieldSpec(
-        key: 'entryDate',
-        label: 'Date',
-        required: true,
-      );
+  CashEntryForm({
+    required List<ModuleOption<String>> accounts,
+    List<ModuleOption<String>> projects = const [],
+  }) : account = SelectFieldSpec<String>(
+         key: 'accountId',
+         label: 'Account',
+         required: true,
+         options: accounts,
+         helperText: 'Active cash, bank or UPI account',
+       ),
+       entryDate = DateFieldSpec(
+         key: 'entryDate',
+         label: 'Date',
+         required: true,
+       ),
+       project = projects.isEmpty
+           ? null
+           : SelectFieldSpec<String?>(
+               key: 'projectId',
+               label: 'Project (optional)',
+               options: [
+                 const ModuleOption<String?>(
+                   value: null,
+                   label: 'None (business-wide)',
+                 ),
+                 ...projects,
+               ],
+               helperText: 'Leave unset for overhead or general movements',
+             );
 
   static const direction = SelectFieldSpec<CashDirectionView>(
     key: 'direction',
@@ -60,6 +76,7 @@ final class CashEntryForm {
 
   final SelectFieldSpec<String> account;
   final DateFieldSpec entryDate;
+  final SelectFieldSpec<String?>? project;
 
   List<RecordFieldSpec<Object?>> get fields => [
     direction,
@@ -67,6 +84,7 @@ final class CashEntryForm {
     account,
     amount,
     description,
+    ?project,
   ];
 
   /// Today's date and the default account, as a starting point.

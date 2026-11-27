@@ -59,10 +59,14 @@ Future<CashbookEntry?> showCashEntryDialog(
   BuildContext context,
   WidgetRef ref, {
   required List<CashAccount> accounts,
+  List<ModuleOption<String>> projects = const [],
 }) {
   ref.read(cashEntryControllerProvider.notifier).reset();
   final keyGenerator = ref.read(idempotencyKeyGeneratorProvider);
-  final form = CashEntryForm(accounts: _activeAccountOptions(accounts));
+  final form = CashEntryForm(
+    accounts: _activeAccountOptions(accounts),
+    projects: projects,
+  );
   return showRecordFormDialog<CashbookEntry>(
     context: context,
     builder: (dialogContext) => Consumer(
@@ -86,6 +90,7 @@ Future<CashbookEntry?> showCashEntryDialog(
           failure: cashbookFailureOf(state),
           onSubmit: (submission) {
             final v = submission.values;
+            final projectField = form.project;
             unawaited(
               ref
                   .read(cashEntryControllerProvider.notifier)
@@ -101,6 +106,9 @@ Future<CashbookEntry?> showCashEntryDialog(
                       ),
                       amount: v.get(CashEntryForm.amount) ?? Decimal.zero,
                       description: v.get(CashEntryForm.description) ?? '',
+                      projectId: projectField == null
+                          ? null
+                          : v.get<String?>(projectField),
                     ),
                     key: submission.idempotencyKey,
                   ),

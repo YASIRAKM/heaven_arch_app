@@ -66,7 +66,7 @@ final class ProjectQuotationsProvider
   }
 }
 
-String _$projectQuotationsHash() => r'81f21df6f22181338b0c01dbcc8ec62fde91f488';
+String _$projectQuotationsHash() => r'cccb5e039fc747851b5acd73ae3cecb02b206bfa';
 
 final class ProjectQuotationsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<QuotationSummary>>, String> {
@@ -140,7 +140,7 @@ final class QuotationDetailProvider
   }
 }
 
-String _$quotationDetailHash() => r'8e9c7dfa6920f312abcd0f3a02c1702fb23b3fdc';
+String _$quotationDetailHash() => r'dfbe72a64340aae26fce2c037734e78d674cc3bf';
 
 final class QuotationDetailFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Quotation>, String> {
@@ -242,7 +242,7 @@ final class QuotationProjectOptionsProvider
 }
 
 String _$quotationProjectOptionsHash() =>
-    r'8e71fd9936271668f622a9d82455a8a3ed80ff46';
+    r'ca13c86874cbc7b33187d21f0af8386bbeb98458';
 
 /// The project a quotation belongs to, for its closed state. A closed
 /// project refuses create, edit, approve and revise.
@@ -307,7 +307,7 @@ final class QuotationProjectProvider
   }
 }
 
-String _$quotationProjectHash() => r'9e69a5ba5089820ae897c4f9817747f9be70a653';
+String _$quotationProjectHash() => r'dfad02df911a3ac135462f4d4dfab5520e6ac624';
 
 /// The project a quotation belongs to, for its closed state. A closed
 /// project refuses create, edit, approve and revise.

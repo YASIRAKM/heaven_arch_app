@@ -43,6 +43,7 @@ class VendorDetailView extends StatelessWidget {
     this.onRecordPayment,
     this.onEditVendor,
     this.onArchiveVendor,
+    this.onOpenCashbook,
     super.key,
   });
 
@@ -76,6 +77,7 @@ class VendorDetailView extends StatelessWidget {
   /// Null when the role cannot manage vendors.
   final VoidCallback? onEditVendor;
   final VoidCallback? onArchiveVendor;
+  final void Function(String sourceId, DateTime entryDate)? onOpenCashbook;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +203,7 @@ class _TabBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final ledger = view.ledger;
     final payments = view.payments;
+    final openCashbook = view.onOpenCashbook;
     return switch (view.tab) {
       VendorDetailTab.statement when ledger != null => VendorStatementTab(
         ledger: ledger,
@@ -210,11 +213,17 @@ class _TabBody extends StatelessWidget {
         onRetry: view.onRetryLedger,
         onOpenBill: view.onOpenBill,
         onOpenProject: view.onOpenProject,
+        onOpenCashbook: openCashbook == null
+            ? null
+            : (entry) => openCashbook(entry.sourceId, entry.entryDate),
       ),
       VendorDetailTab.payments when payments != null => VendorPaymentsTab(
         payments: payments,
         onRetry: view.onRetryPayments,
         onOpenProject: view.onOpenProject,
+        onOpenCashbook: openCashbook == null
+            ? null
+            : (payment) => openCashbook(payment.id, payment.paymentDate),
       ),
       _ => VendorProfileTab(vendor: vendor),
     };

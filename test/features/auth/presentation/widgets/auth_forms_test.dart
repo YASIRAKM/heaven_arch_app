@@ -31,6 +31,8 @@ Future<void> enter(WidgetTester tester, String label, String text) =>
 
 SignInView signIn({
   ValueChanged<SignInFormData>? onSubmit,
+  String? initialEmail,
+  String? initialPassword,
   bool isSubmitting = false,
   String? errorMessage,
   String? noticeMessage,
@@ -39,6 +41,8 @@ SignInView signIn({
   onSubmit: onSubmit ?? (_) {},
   onForgotPassword: _noop,
   onCreateBusiness: _noop,
+  initialEmail: initialEmail,
+  initialPassword: initialPassword,
   isSubmitting: isSubmitting,
   errorMessage: errorMessage,
   noticeMessage: noticeMessage,
@@ -97,6 +101,22 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
       expect(data?.email, 'owner@example.com');
       expect(data?.password, ' pass word ');
+    });
+
+    testWidgets('prefills and submits initialEmail and initialPassword', (
+      tester,
+    ) async {
+      SignInFormData? data;
+      await tester.pumpApp(
+        signIn(
+          initialEmail: 'owner@heavenarchitecture.local',
+          initialPassword: 'Owner@12345',
+          onSubmit: (d) => data = d,
+        ),
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      expect(data?.email, 'owner@heavenarchitecture.local');
+      expect(data?.password, 'Owner@12345');
     });
 
     testWidgets('does not submit an invalid form', (tester) async {

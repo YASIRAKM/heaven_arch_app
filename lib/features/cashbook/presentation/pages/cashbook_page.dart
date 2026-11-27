@@ -16,6 +16,7 @@ import 'package:heavens_architecture/features/cashbook/presentation/models/cashb
 import 'package:heavens_architecture/features/cashbook/presentation/models/cashbook_view_mapper.dart';
 import 'package:heavens_architecture/features/cashbook/presentation/pages/cashbook_dialogs.dart';
 import 'package:heavens_architecture/features/cashbook/presentation/providers/cashbook_permissions.dart';
+import 'package:heavens_architecture/features/cashbook/presentation/providers/cashbook_projects_link.dart';
 import 'package:heavens_architecture/features/cashbook/presentation/providers/cashbook_queries.dart';
 import 'package:heavens_architecture/features/cashbook/presentation/widgets/cash_accounts_view.dart';
 import 'package:heavens_architecture/features/cashbook/presentation/widgets/cashbook_daybook_view.dart';
@@ -161,7 +162,13 @@ class _CashbookPageState extends ConsumerState<CashbookPage> {
   }
 
   Future<void> _recordMovement() async {
-    final saved = await showCashEntryDialog(context, ref, accounts: _accounts);
+    final projects = ref.read(cashbookProjectOptionsProvider).value ?? const [];
+    final saved = await showCashEntryDialog(
+      context,
+      ref,
+      accounts: _accounts,
+      projects: projects,
+    );
     if (saved != null && mounted) _snack('Cash movement recorded.');
   }
 
@@ -251,6 +258,10 @@ class _CashbookPageState extends ConsumerState<CashbookPage> {
     CashbookRouteState state,
   ) {
     final permissions = _permissions;
+    if (permissions.canManage) {
+      // Keeps project options warm for "Record movement".
+      ref.watch(cashbookProjectOptionsProvider);
+    }
     final reason = permissions.manageDisabledReason;
     final book = ref.watch(cashbookProvider(state.period));
     final accounts = ref.watch(cashbookAccountsProvider).value ?? const [];

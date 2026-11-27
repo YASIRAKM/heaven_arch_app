@@ -98,6 +98,30 @@ void main() {
         },
       );
 
+      testWidgets('shows recorded approver when finalizedByUserId is set', (
+        tester,
+      ) async {
+        await size(tester);
+        await tester.pumpApp(
+          _view(
+            value: AsyncValue.data(
+              settlement(
+                status: SettlementStatusView.finalized,
+                hasRecordedApprover: true,
+              ),
+            ),
+          ),
+        );
+
+        await tester.scrollUntilVisible(
+          find.text('Approver'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Approver'), findsOneWidget);
+        expect(find.text('Recorded'), findsOneWidget);
+      });
+
       testWidgets('a finalized settlement offers the certificate download', (
         tester,
       ) async {

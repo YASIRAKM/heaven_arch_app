@@ -391,55 +391,81 @@ class _ReturnLineCard extends StatelessWidget {
                   BillReturnRules.required(v) ??
                   BillReturnRules.maxLength(v, BillReturnRules.itemNameMax),
             ),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                SizedBox(
-                  width: 140,
-                  child: LabeledTextField(
-                    label: 'Quantity',
-                    controller: line.quantity,
-                    isRequired: true,
-                    enabled: enabled,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final minColumn = MediaQuery.textScalerOf(context).scale(150);
+                final three = constraints.maxWidth >= minColumn * 3 + 20;
+                final width = three
+                    ? (constraints.maxWidth - 20) / 3
+                    : constraints.maxWidth;
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: LabeledTextField(
+                        label: 'Quantity',
+                        controller: line.quantity,
+                        isRequired: true,
+                        enabled: enabled,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        textInputAction: TextInputAction.next,
+                        inputFormatters: [_number(3)],
+                        onChanged: (_) => onChanged(),
+                        validator: BillReturnRules.quantity,
+                      ),
                     ),
-                    textInputAction: TextInputAction.next,
-                    inputFormatters: [_number(3)],
-                    onChanged: (_) => onChanged(),
-                    validator: BillReturnRules.quantity,
-                  ),
-                ),
-                SizedBox(
-                  width: 120,
-                  child: LabeledTextField(
-                    label: 'Unit',
-                    controller: line.unit,
-                    isRequired: true,
-                    enabled: enabled,
-                    textInputAction: TextInputAction.next,
-                    validator: (v) =>
-                        BillReturnRules.required(v) ??
-                        BillReturnRules.maxLength(v, BillReturnRules.unitMax),
-                  ),
-                ),
-                SizedBox(
-                  width: 160,
-                  child: LabeledTextField(
-                    label: 'Rate',
-                    controller: line.rate,
-                    isRequired: true,
-                    enabled: enabled,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
+                    SizedBox(
+                      width: width,
+                      child: LabeledTextField(
+                        label: 'Unit',
+                        controller: line.unit,
+                        isRequired: true,
+                        enabled: enabled,
+                        textInputAction: TextInputAction.next,
+                        validator: (v) =>
+                            BillReturnRules.required(v) ??
+                            BillReturnRules.maxLength(
+                              v,
+                              BillReturnRules.unitMax,
+                            ),
+                        suffixIcon: PopupMenuButton<String>(
+                          tooltip: 'Choose a unit',
+                          enabled: enabled,
+                          icon: const Icon(LucideIcons.chevronDown, size: 16),
+                          onSelected: (unit) {
+                            line.unit.text = unit;
+                            onChanged();
+                          },
+                          itemBuilder: (context) => [
+                            for (final unit
+                                in MaterialBillCalculator.commonUnits)
+                              PopupMenuItem(value: unit, child: Text(unit)),
+                          ],
+                        ),
+                      ),
                     ),
-                    inputFormatters: [_number(4)],
-                    onChanged: (_) => onChanged(),
-                    validator: BillReturnRules.rate,
-                  ),
-                ),
-              ],
+                    SizedBox(
+                      width: width,
+                      child: LabeledTextField(
+                        label: 'Rate',
+                        controller: line.rate,
+                        isRequired: true,
+                        enabled: enabled,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [_number(4)],
+                        onChanged: (_) => onChanged(),
+                        validator: BillReturnRules.rate,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),

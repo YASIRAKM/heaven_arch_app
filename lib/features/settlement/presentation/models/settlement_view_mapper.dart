@@ -107,6 +107,7 @@ SettlementViewData settlementViewData(Settlement s) => SettlementViewData(
   ],
   notes: s.notes,
   hasCertificate: s.certificateAttachmentId != null || s.certificateUrl != null,
+  hasRecordedApprover: s.finalizedByUserId != null,
   finalizedAtUtc: s.finalizedAtUtc,
   createdAtUtc: s.createdAtUtc,
 );

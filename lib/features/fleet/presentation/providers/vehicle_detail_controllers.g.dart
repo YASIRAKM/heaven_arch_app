@@ -55,7 +55,7 @@ final class VehicleDetailControllerProvider
 }
 
 String _$vehicleDetailControllerHash() =>
-    r'47ac4c9e6f2caa23bbb4ce72d944af7d184e54c4';
+    r'c7faeceeb2ae198e485f34feb9073b50830f3d4d';
 
 /// One vehicle, by the `:vehicleId` path parameter.
 
@@ -156,7 +156,7 @@ final class VehicleLedgerControllerProvider
 }
 
 String _$vehicleLedgerControllerHash() =>
-    r'96a4d194ccb388322e5e03431af40c495cd39e40';
+    r'2067346ed0e6a8aa5830552be06aaa04c093888e';
 
 /// A vehicle's entries and totals for a period.
 

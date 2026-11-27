@@ -66,26 +66,35 @@ class _MatrixTable extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: SizedBox(
               width: width,
-              child: ListView.builder(
-                primary: true,
+              child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: _Widths.padding,
                   vertical: 8,
                 ),
-                itemCount: rows.length + 2,
-                itemBuilder: (context, index) {
-                  if (index == 0) return _HeaderRow(days: matrix.days);
-                  if (index == rows.length + 1) {
-                    return _TotalsRow(matrix: matrix);
-                  }
-                  final row = rows[index - 1];
-                  return _TableRow(
-                    key: ValueKey(row.employeeId),
-                    row: row,
-                    days: matrix.days,
-                    onOpen: onOpen,
-                  );
-                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _HeaderRow(days: matrix.days),
+                    Expanded(
+                      child: ListView.builder(
+                        primary: true,
+                        itemCount: rows.length + 1,
+                        itemBuilder: (context, index) {
+                          if (index == rows.length) {
+                            return _TotalsRow(matrix: matrix);
+                          }
+                          final row = rows[index];
+                          return _TableRow(
+                            key: ValueKey(row.employeeId),
+                            row: row,
+                            days: matrix.days,
+                            onOpen: onOpen,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

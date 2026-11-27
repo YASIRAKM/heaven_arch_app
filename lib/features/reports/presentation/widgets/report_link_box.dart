@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:heavens_architecture/core/utils/extensions/context_extensions.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// A download or share link the user can select and copy. The app does not
-/// open links itself (no launcher dependency), so copying is the action.
+/// A download or share link the user can select, open, or copy.
 class ReportLinkBox extends StatelessWidget {
   const ReportLinkBox({
     required this.label,
     required this.link,
     required this.onCopy,
+    this.onOpen,
     this.note,
     super.key,
   });
@@ -16,6 +16,7 @@ class ReportLinkBox extends StatelessWidget {
   final String label;
   final String link;
   final VoidCallback onCopy;
+  final VoidCallback? onOpen;
   final String? note;
 
   @override
@@ -47,13 +48,22 @@ class ReportLinkBox extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton.icon(
-              onPressed: onCopy,
-              icon: const Icon(LucideIcons.copy, size: 16),
-              label: const Text('Copy link'),
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (onOpen case final open?)
+                FilledButton.tonalIcon(
+                  onPressed: open,
+                  icon: const Icon(LucideIcons.externalLink, size: 16),
+                  label: const Text('Open link'),
+                ),
+              OutlinedButton.icon(
+                onPressed: onCopy,
+                icon: const Icon(LucideIcons.copy, size: 16),
+                label: const Text('Copy link'),
+              ),
+            ],
           ),
         ],
       ),

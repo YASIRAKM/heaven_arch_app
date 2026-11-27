@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heavens_architecture/features/materials/domain/entities/capture.dart';
 import 'package:heavens_architecture/features/materials/domain/entities/capture_draft.dart';
+import 'package:heavens_architecture/features/materials/domain/entities/file_attachment.dart';
 import 'package:heavens_architecture/features/materials/presentation/materials_labels.dart';
 import 'package:heavens_architecture/features/materials/presentation/widgets/capture_draft_section.dart';
 import 'package:heavens_architecture/shared/formatting/date_format.dart';
@@ -34,6 +35,7 @@ class CaptureDetailView extends StatelessWidget {
     this.onReject,
     this.onReprocess,
     this.onOpenBill,
+    this.onOpenAttachment,
     this.busy = false,
     super.key,
   });
@@ -57,6 +59,7 @@ class CaptureDetailView extends StatelessWidget {
 
   /// Opens the bill a confirmed capture created.
   final VoidCallback? onOpenBill;
+  final ValueChanged<FileAttachment>? onOpenAttachment;
   final bool busy;
 
   List<ModuleAction> _actions() => [
@@ -178,6 +181,9 @@ class CaptureDetailView extends StatelessWidget {
                           DetailField(
                             label: file.contentType,
                             value: file.originalFileName,
+                            onTap: onOpenAttachment == null
+                                ? null
+                                : () => onOpenAttachment!(file),
                           ),
                       ],
                     ),

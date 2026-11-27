@@ -120,6 +120,11 @@ class _SettlementPageState extends ConsumerState<SettlementPage> {
           _go(SettlementRouteState(filter: f, search: state.search)),
       search: _search,
       onSearchChanged: _onSearchChanged,
+      onClearFilters: () {
+        _searchTimer?.cancel();
+        setState(() => _search = '');
+        _go(const SettlementRouteState());
+      },
       onOpenProject: (project) => _go(
         SettlementRouteState(projectId: project.id),
         keepBack: false,

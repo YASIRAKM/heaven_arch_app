@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:heavens_architecture/core/utils/extensions/context_extensions.dart';
 import 'package:heavens_architecture/shared/responsive/breakpoints.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// One labelled value on a detail screen. Give [value] for plain text, or
-/// [child] for a badge, an amount or a link. With neither, it reads
-/// "Not provided".
+/// One labelled value on a detail screen. Give [value] for plain text,
+/// [value] + [onTap] for an inline link, or [child] for a badge or amount.
+/// With neither, it reads "Not provided".
 @immutable
 final class DetailField {
-  const DetailField({required this.label, this.value, this.child});
+  const DetailField({required this.label, this.value, this.child, this.onTap});
 
   final String label;
   final String? value;
   final Widget? child;
+  final VoidCallback? onTap;
 }
 
 /// [rows]: label beside value, as in the record drawer (`.detail-row`).
@@ -81,8 +83,36 @@ class _Value extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = field.child;
     if (child != null) return child;
+    final value = field.value;
+    final onTap = field.onTap;
+    if (onTap != null && value != null) {
+      final primary = context.colorScheme.primary;
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Icon(LucideIcons.externalLink, size: 14, color: primary),
+            ],
+          ),
+        ),
+      );
+    }
     return SelectableText(
-      field.value ?? missingText,
+      value ?? missingText,
       style: context.textTheme.bodySmall?.copyWith(
         color: context.colorScheme.onSurface,
         fontWeight: FontWeight.w600,

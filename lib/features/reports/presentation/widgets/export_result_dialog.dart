@@ -19,6 +19,7 @@ class ExportResultDialog extends StatelessWidget {
     required this.downloadLink,
     required this.onCopyLink,
     required this.onClose,
+    this.onOpenLink,
     this.onCreateShare,
     super.key,
   });
@@ -28,6 +29,7 @@ class ExportResultDialog extends StatelessWidget {
   /// The absolute download link, or null when the job has none.
   final String? downloadLink;
   final ValueChanged<String> onCopyLink;
+  final ValueChanged<String>? onOpenLink;
   final VoidCallback onClose;
 
   /// Null when the role cannot share or the export cannot be shared.
@@ -98,6 +100,7 @@ class ExportResultDialog extends StatelessWidget {
               label: 'Download link',
               link: link,
               note: ReportsCopy.linkNote,
+              onOpen: onOpenLink == null ? null : () => onOpenLink!(link),
               onCopy: () => onCopyLink(link),
             ),
         ],

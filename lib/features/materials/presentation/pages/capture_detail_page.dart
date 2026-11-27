@@ -146,6 +146,14 @@ class CaptureDetailPage extends ConsumerWidget {
                 label: _label,
               ).toQueryParameters(),
             ),
+      onOpenAttachment: (file) => context.goNamed(
+        AppRoutes.fileViewerName,
+        pathParameters: {RouteParams.fileId: file.id},
+        queryParameters: ReturnContext(
+          path: uri.toString(),
+          label: _label,
+        ).toQueryParameters(),
+      ),
     );
   }
 }

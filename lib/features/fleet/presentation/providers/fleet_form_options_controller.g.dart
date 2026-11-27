@@ -42,7 +42,7 @@ final class FleetFormOptionsControllerProvider
 }
 
 String _$fleetFormOptionsControllerHash() =>
-    r'a22591d77c3e9b7ea4f17a6087ad5367c495aec7';
+    r'5f77bd4e1874fdf90fba6f6669ba5d96d7992b08';
 
 /// Loads vehicles (first 200), projects (first 200) and active cash
 /// accounts for the entry form. Loaded only when a manager opens a form.

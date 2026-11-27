@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:heavens_architecture/core/error/exceptions.dart';
+import 'package:heavens_architecture/core/files/files_providers.dart';
 import 'package:heavens_architecture/core/providers/core_providers.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
 import 'package:heavens_architecture/core/utils/extensions/context_extensions.dart';
@@ -26,6 +28,24 @@ import 'package:heavens_architecture/shared/widgets/module/form/record_form_dial
 Future<void> copyReportLink(BuildContext context, String link) async {
   await Clipboard.setData(ClipboardData(text: link));
   if (context.mounted) context.showSnackBar('Link copied');
+}
+
+/// Opens [link] in the platform browser or viewer via `ExternalLinkLauncher`.
+Future<void> openReportLink(
+  BuildContext context,
+  WidgetRef ref,
+  String link,
+) async {
+  final uri = Uri.tryParse(link);
+  if (uri == null) {
+    if (context.mounted) context.showSnackBar('Could not open link');
+    return;
+  }
+  try {
+    await ref.read(externalLinkLauncherProvider).open(uri);
+  } on AppException catch (e) {
+    if (context.mounted) context.showSnackBar(e.message);
+  }
 }
 
 Future<T?> _showReportDialog<T>(BuildContext context, WidgetBuilder builder) =>
@@ -53,6 +73,7 @@ Future<void> showExportResult(
     (dialogContext) => ExportResultDialog(
       job: job,
       downloadLink: download == null ? null : resolveApiLink(base, download),
+      onOpenLink: (link) => unawaited(openReportLink(dialogContext, ref, link)),
       onCopyLink: (link) => unawaited(copyReportLink(dialogContext, link)),
       onClose: () => Navigator.of(dialogContext).pop(false),
       onCreateShare: canShare
@@ -83,6 +104,8 @@ Future<void> showShareLinkDetail(
       link: link,
       url: url,
       state: state,
+      onOpenLink: (value) =>
+          unawaited(openReportLink(dialogContext, ref, value)),
       onCopyLink: (value) => unawaited(copyReportLink(dialogContext, value)),
       onClose: () => Navigator.of(dialogContext).pop(false),
       onRevoke: allowRevoke && state == ShareLinkState.active

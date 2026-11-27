@@ -220,6 +220,50 @@ void main() {
 
       expect(find.text('Unknown time zone.'), findsOneWidget);
       expect(find.text('Mars/Base'), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.widgetWithText(TextFormField, 'Time zone'),
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Time zone'),
+        'Asia/Kolkata',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Unknown time zone.'), findsNothing);
+    });
+
+    testWidgets('add member checks email format inline', (tester) async {
+      await pumpPage(tester, role: UserRole.owner);
+
+      await tester.tap(find.text('Add member'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email'),
+        'not-an-email',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Full name'),
+        'Postman Supervisor',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Add member').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
+      verifyNever(() => repository.addMember(any()));
+    });
+
+    testWidgets('edit settings dialog fits 320 wide at 2x text', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpPage(tester, role: UserRole.owner, size: const Size(320, 800));
+
+      await tester.tap(find.text('Edit settings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit business settings'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('adding a member closes the dialog after the server confirms', (

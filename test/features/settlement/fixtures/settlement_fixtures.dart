@@ -76,6 +76,7 @@ SettlementViewData settlement({
   String? id = 's1',
   SettlementStatusView status = SettlementStatusView.draft,
   bool hasCertificate = false,
+  bool hasRecordedApprover = false,
   String? notes = 'Postman run',
 }) => SettlementViewData(
   id: id,
@@ -90,6 +91,7 @@ SettlementViewData settlement({
   quotations: settlementQuotations,
   notes: notes,
   hasCertificate: hasCertificate,
+  hasRecordedApprover: hasRecordedApprover,
   createdAtUtc: id == null ? null : DateTime.utc(2026, 10, 26, 18, 28),
   finalizedAtUtc: status == SettlementStatusView.finalized
       ? DateTime.utc(2026, 10, 26, 18, 29)

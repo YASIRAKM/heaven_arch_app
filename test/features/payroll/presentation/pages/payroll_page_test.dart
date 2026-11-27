@@ -280,4 +280,22 @@ void main() {
     expect(find.text('This field is required.'), findsOneWidget);
     verifyNever(() => runs.generate(any()));
   });
+
+  testWidgets('preserves returnTo from URL into run detail', (tester) async {
+    final router = await pump(
+      tester,
+      location:
+          '/money/payroll?returnTo=%2Foperations%2Fattendance&returnLabel=Attendance',
+    );
+
+    expect(find.text('Back to Attendance'), findsOneWidget);
+    await revealPayroll(tester, find.text('Review run'));
+    await tester.tap(find.text('Review run').first);
+    await tester.pumpAndSettle();
+
+    final uri = Uri.parse(locationOf(router));
+    expect(uri.path, '/money/payroll/$runId');
+    expect(uri.queryParameters['returnTo'], '/operations/attendance');
+    expect(uri.queryParameters['returnLabel'], 'Attendance');
+  });
 }

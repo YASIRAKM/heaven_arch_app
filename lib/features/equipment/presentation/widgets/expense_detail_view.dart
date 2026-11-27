@@ -28,6 +28,7 @@ class ExpenseDetailView extends StatelessWidget {
     this.returnContext,
     this.onReturn,
     this.onOpenProject,
+    this.onOpenAttachment,
     this.onCorrect,
     this.onVoid,
     super.key,
@@ -44,6 +45,7 @@ class ExpenseDetailView extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onRetry;
   final ValueChanged<String>? onOpenProject;
+  final ValueChanged<String>? onOpenAttachment;
 
   /// Null when the role cannot change records or the record is voided.
   final VoidCallback? onCorrect;
@@ -164,6 +166,14 @@ class ExpenseDetailView extends StatelessWidget {
                     label: 'Vehicle',
                     value: record.vehicleId == null ? 'None' : 'Linked vehicle',
                   ),
+                  if (record.attachmentId case final attachmentId?)
+                    DetailField(
+                      label: 'Attachment',
+                      value: 'View attached file',
+                      onTap: onOpenAttachment == null
+                          ? null
+                          : () => onOpenAttachment!(attachmentId),
+                    ),
                 ],
               ),
             ),

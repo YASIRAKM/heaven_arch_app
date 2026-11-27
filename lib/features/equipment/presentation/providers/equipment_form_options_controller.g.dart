@@ -45,7 +45,7 @@ final class EquipmentFormOptionsControllerProvider
 }
 
 String _$equipmentFormOptionsControllerHash() =>
-    r'8d3fec74d1304a701aba5f7875f60207b19915a8';
+    r'47280d0e74acb3958654103876f985dbd8347b43';
 
 /// Loads every form choice. Vehicles and cash accounts are Owner and
 /// Administrator reads, so this is loaded only when a manager opens a form.

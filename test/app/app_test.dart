@@ -23,17 +23,22 @@ import 'package:heavens_architecture/core/session/user_role.dart';
 import 'package:heavens_architecture/features/advances/presentation/pages/advances_page.dart';
 import 'package:heavens_architecture/features/attendance/presentation/pages/attendance_detail_page.dart';
 import 'package:heavens_architecture/features/attendance/presentation/pages/attendance_page.dart';
+import 'package:heavens_architecture/features/audit/presentation/pages/audit_log_page.dart';
 import 'package:heavens_architecture/features/auth/presentation/pages/account_menu_button.dart';
+import 'package:heavens_architecture/features/auth/presentation/pages/change_password_page.dart';
 import 'package:heavens_architecture/features/auth/presentation/pages/sign_in_page.dart';
+import 'package:heavens_architecture/features/auth/presentation/pages/switch_business_page.dart';
 import 'package:heavens_architecture/features/auth/presentation/providers/session_controller.dart';
 import 'package:heavens_architecture/features/auth/presentation/providers/session_state.dart';
 import 'package:heavens_architecture/features/bills/presentation/pages/bill_detail_page.dart';
 import 'package:heavens_architecture/features/bills/presentation/pages/bills_page.dart';
+import 'package:heavens_architecture/features/business_settings/presentation/pages/business_settings_page.dart';
 import 'package:heavens_architecture/features/cashbook/presentation/pages/cashbook_page.dart';
 import 'package:heavens_architecture/features/clients/presentation/pages/client_profile_page.dart';
 import 'package:heavens_architecture/features/clients/presentation/pages/clients_page.dart';
 import 'package:heavens_architecture/features/equipment/presentation/pages/equipment_page.dart';
 import 'package:heavens_architecture/features/equipment/presentation/pages/expense_detail_page.dart';
+import 'package:heavens_architecture/features/files/presentation/pages/file_viewer_page.dart';
 import 'package:heavens_architecture/features/fleet/presentation/pages/fleet_page.dart';
 import 'package:heavens_architecture/features/fleet/presentation/pages/vehicle_detail_page.dart';
 import 'package:heavens_architecture/features/materials/presentation/pages/capture_detail_page.dart';
@@ -247,6 +252,21 @@ void main() {
       });
     }
 
+    for (final MapEntry(key: path, value: page) in const <String, Type>{
+      '/account/settings': BusinessSettingsPage,
+      '/account/audit': AuditLogPage,
+      '/account/password': ChangePasswordPage,
+      '/account/business': SwitchBusinessPage,
+      '/files/f-1': FileViewerPage,
+    }.entries) {
+      testWidgets('serves top-level route $path with its page', (tester) async {
+        final container = await _pumpApp(tester, location: path);
+        expect(_path(container), path);
+        expect(find.byType(page), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('passes the detail id through to the page', (tester) async {
       await _pumpApp(tester, location: '/money/bills/bill-42');
       final page = tester.widget<BillDetailPage>(find.byType(BillDetailPage));
@@ -364,6 +384,7 @@ void main() {
       await _pumpApp(tester, size: _medium, location: AppRoutes.bills);
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
       expect(rail.extended, isFalse);
+      expect(rail.labelType, NavigationRailLabelType.all);
       expect(find.byType(ModuleNavStrip), findsOneWidget);
     });
 
@@ -393,7 +414,12 @@ void main() {
       );
     });
 
-    for (final size in const [Size(320, 640), _medium, _expanded]) {
+    for (final size in const [
+      Size(320, 640),
+      _medium,
+      Size(1280, 900),
+      _expanded,
+    ]) {
       for (final scale in const [1.0, 2.0]) {
         testWidgets('lays out at ${size.width.toInt()} wide, scale $scale', (
           tester,
@@ -405,6 +431,19 @@ void main() {
         });
       }
     }
+
+    testWidgets('lays out at 1280 wide in dark mode', (tester) async {
+      final container = await _pumpApp(
+        tester,
+        size: const Size(1280, 900),
+        location: AppRoutes.bills,
+      );
+      await tester.tap(find.byTooltip('Switch to dark theme'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(themeModeControllerProvider), ThemeMode.dark);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('navigation', () {
@@ -479,8 +518,23 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
 
-      final field = tester.widget<TextField>(_searchField);
-      expect(field.focusNode!.hasFocus, isTrue);
+      expect(
+        tester.widget<TextField>(_searchField).focusNode!.hasFocus,
+        isTrue,
+      );
+    });
+
+    testWidgets('Meta+K focuses search', (tester) async {
+      await _pumpApp(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<TextField>(_searchField).focusNode!.hasFocus,
+        isTrue,
+      );
     });
 
     testWidgets('compact search opens behind a button', (tester) async {

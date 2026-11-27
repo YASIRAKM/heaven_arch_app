@@ -13,6 +13,8 @@ class SignInView extends StatelessWidget {
     required this.onSubmit,
     required this.onForgotPassword,
     required this.onCreateBusiness,
+    this.initialEmail,
+    this.initialPassword,
     this.isSubmitting = false,
     this.errorMessage,
     this.noticeMessage,
@@ -23,6 +25,8 @@ class SignInView extends StatelessWidget {
   final ValueChanged<SignInFormData> onSubmit;
   final VoidCallback onForgotPassword;
   final VoidCallback onCreateBusiness;
+  final String? initialEmail;
+  final String? initialPassword;
   final bool isSubmitting;
   final String? errorMessage;
 
@@ -51,12 +55,14 @@ class _SignInForm extends StatefulWidget {
 class _SignInFormState extends State<_SignInForm>
     with ServerFieldErrors<_SignInForm> {
   final _formKey = GlobalKey<FormState>();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
+  late final TextEditingController _email;
+  late final TextEditingController _password;
 
   @override
   void initState() {
     super.initState();
+    _email = TextEditingController(text: widget.view.initialEmail ?? '');
+    _password = TextEditingController(text: widget.view.initialPassword ?? '');
     initFieldErrors(widget.view.fieldErrors);
   }
 

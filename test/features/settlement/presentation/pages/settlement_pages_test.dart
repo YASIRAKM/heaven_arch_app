@@ -5,6 +5,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heavens_architecture/app/theme/app_theme.dart';
 import 'package:heavens_architecture/core/error/failures.dart';
+import 'package:heavens_architecture/core/platform/platform_info.dart';
 import 'package:heavens_architecture/core/providers/core_providers.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
 import 'package:heavens_architecture/core/session/user_role.dart';
@@ -26,6 +27,19 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../fixtures/settlement_domain_fixtures.dart';
 import '../../helpers/settlement_mocks.dart';
+
+class _WebPlatformInfo implements PlatformInfo {
+  const _WebPlatformInfo();
+
+  @override
+  bool get isWeb => true;
+
+  @override
+  bool get isMobile => false;
+
+  @override
+  bool get isDesktop => false;
+}
 
 void main() {
   late MockSettlementRepository settlements;
@@ -73,6 +87,7 @@ void main() {
     required String location,
     UserRole? role = UserRole.owner,
     Size size = const Size(1280, 900),
+    bool isWeb = false,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -102,6 +117,8 @@ void main() {
             SequenceKeyGenerator(),
           ),
           currentUserRoleProvider.overrideWithValue(role),
+          if (isWeb)
+            platformInfoProvider.overrideWithValue(const _WebPlatformInfo()),
         ],
         child: MaterialApp.router(
           theme: AppTheme.light(),
@@ -313,5 +330,29 @@ void main() {
         fallbackFileName: any(named: 'fallbackFileName'),
       ),
     );
+  });
+
+  testWidgets('on web, certificate download announces download started', (
+    tester,
+  ) async {
+    when(
+      () => settlements.get(settlementId),
+    ).thenAnswer((_) async => Right<Failure, Settlement>(sampleFinalized()));
+    when(
+      () => certificates.saveCertificate(
+        settlementId: settlementId,
+        fallbackFileName: 'ST-2026-0004.pdf',
+      ),
+    ).thenAnswer((_) async => const Right<Failure, Uri?>(null));
+    await pump(
+      tester,
+      location: '/money/settlement/$settlementId',
+      isWeb: true,
+    );
+
+    await tester.tap(find.text('Download certificate').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Certificate download started.'), findsOneWidget);
   });
 }

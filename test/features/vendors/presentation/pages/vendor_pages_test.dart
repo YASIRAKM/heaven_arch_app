@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heavens_architecture/app/router/routes.dart';
 import 'package:heavens_architecture/app/theme/app_theme.dart';
 import 'package:heavens_architecture/core/error/failures.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
@@ -76,6 +77,10 @@ void main() {
         ShellRoute(
           builder: (context, state, child) => Scaffold(body: child),
           routes: vendorsRoutes(),
+        ),
+        GoRoute(
+          path: AppRoutes.cashbook,
+          builder: (context, state) => Text('Cashbook ${state.uri}'),
         ),
       ],
     );
@@ -548,5 +553,27 @@ void main() {
       expect(find.text('Record payment'), findsNothing);
       verifyNever(() => accounts.getCashAccounts());
     });
+
+    testWidgets(
+      'payment View in cashbook hands off sourceType, sourceId and date',
+      (
+        tester,
+      ) async {
+        final router = await pumpRoutes(
+          tester,
+          location: '/money/vendors/$vendorId?tab=payments',
+        );
+
+        await tester.tap(find.text('View in cashbook').first);
+        await tester.pumpAndSettle();
+
+        final uri = router.routeInformationProvider.value.uri;
+        expect(uri.path, '/money/cashbook');
+        expect(uri.queryParameters['sourceType'], 'VendorPayment');
+        expect(uri.queryParameters['sourceId'], 'pay-1');
+        expect(uri.queryParameters['from'], '2026-10-15');
+        expect(uri.queryParameters['to'], '2026-10-15');
+      },
+    );
   });
 }

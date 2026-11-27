@@ -1,4 +1,5 @@
 import 'package:heavens_architecture/core/providers/retry_policy.dart';
+import 'package:heavens_architecture/core/sync/data_revision.dart';
 import 'package:heavens_architecture/core/sync/ledger_revision.dart';
 import 'package:heavens_architecture/core/usecase/paged.dart';
 import 'package:heavens_architecture/features/clients/domain/entities/client.dart';
@@ -16,7 +17,9 @@ part 'clients_list_controller.g.dart';
 class ClientsListController extends _$ClientsListController {
   @override
   Future<Paged<Client>> build(ClientsListArgs args) async {
-    ref.watch(ledgerRevisionProvider);
+    ref
+      ..watch(ledgerRevisionProvider)
+      ..watch(dataRevisionProvider(DataTopic.clients));
     final result = await ref.watch(getClientsProvider).call(args.toQuery());
     return valueOrThrow(result);
   }
@@ -28,6 +31,9 @@ class ClientsListController extends _$ClientsListController {
 class ActiveClientCountController extends _$ActiveClientCountController {
   @override
   Future<int> build() async {
+    ref
+      ..watch(ledgerRevisionProvider)
+      ..watch(dataRevisionProvider(DataTopic.clients));
     final result = await ref
         .watch(getClientsProvider)
         .call(const ClientsQuery(page: PageRequest(pageSize: 1)));

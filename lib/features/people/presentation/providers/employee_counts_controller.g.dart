@@ -37,7 +37,7 @@ final class EmployeeCountsControllerProvider
 }
 
 String _$employeeCountsControllerHash() =>
-    r'b27876aee48ad8c1a8c66531f62e47abde032a42';
+    r'9b8eaee881e620aa3bff85bfbc262ece4f10802e';
 
 /// Active and inactive totals for the directory metrics.
 

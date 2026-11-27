@@ -420,4 +420,70 @@ void main() {
     expect(find.text("Not found, or you don't have access."), findsWidgets);
     expect(find.textContaining('could not be loaded'), findsOneWidget);
   });
+
+  testWidgets(
+    'client receipt Open cashbook hands off sourceType, sourceId and date',
+    (
+      tester,
+    ) async {
+      final router = await pump(
+        tester,
+        query: '?flow=client&projectId=$projectId',
+      );
+
+      final viewReceipt = find.text('View receipt').first;
+      await reveal(tester, viewReceipt);
+      while (tester.getCenter(viewReceipt).dy > 850) {
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -250),
+        );
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(viewReceipt);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open cashbook'));
+      await tester.pumpAndSettle();
+
+      final uri = router.routeInformationProvider.value.uri;
+      expect(uri.path, '/money/cashbook');
+      expect(uri.queryParameters['sourceType'], 'ClientAdvance');
+      expect(uri.queryParameters['sourceId'], 'adv-1');
+      expect(uri.queryParameters['from'], '2026-10-26');
+      expect(uri.queryParameters['to'], '2026-10-26');
+    },
+  );
+
+  testWidgets(
+    'employee advance Open cashbook hands off sourceType, sourceId and date',
+    (
+      tester,
+    ) async {
+      final router = await pump(
+        tester,
+        query: '?flow=employee&employeeId=$employeeId',
+      );
+
+      final viewAdvance = find.text('View advance').first;
+      await reveal(tester, viewAdvance);
+      while (tester.getCenter(viewAdvance).dy > 850) {
+        await tester.drag(
+          find.byType(Scrollable).first,
+          const Offset(0, -250),
+        );
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(viewAdvance);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open cashbook'));
+      await tester.pumpAndSettle();
+
+      final uri = router.routeInformationProvider.value.uri;
+      expect(uri.path, '/money/cashbook');
+      expect(uri.queryParameters['sourceType'], 'EmployeeAdvance');
+      expect(uri.queryParameters['sourceId'], 'ea-1');
+      expect(uri.queryParameters['from'], '2026-10-21');
+      expect(uri.queryParameters['to'], '2026-10-21');
+    },
+  );
 }

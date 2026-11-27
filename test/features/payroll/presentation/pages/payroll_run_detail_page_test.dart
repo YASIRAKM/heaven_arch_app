@@ -494,4 +494,32 @@ void main() {
       );
     });
   });
+
+  testWidgets(
+    'a paid line Open cashbook passes sourceType, sourceId and paidDate',
+    (tester) async {
+      final paidLine = approved.payments.first.copyWith(
+        status: PayrollPaymentStatus.paid,
+        paidDate: DateTime.utc(2023, 2, 13),
+      );
+      when(() => runs.getRun(any())).thenAnswer(
+        (_) async => Right<Failure, PayrollRunDetail>(
+          PayrollRunDetail(run: approved.run, payments: [paidLine]),
+        ),
+      );
+      final router = await pump(tester);
+
+      await openLine(tester);
+      await tester.ensureVisible(find.text('View cashbook'));
+      await tester.tap(find.text('View cashbook'));
+      await tester.pumpAndSettle();
+
+      final uri = Uri.parse(locationOf(router));
+      expect(uri.path, '/money/cashbook');
+      expect(uri.queryParameters['sourceType'], 'PayrollPayment');
+      expect(uri.queryParameters['sourceId'], paidLine.id);
+      expect(uri.queryParameters['from'], '2023-02-13');
+      expect(uri.queryParameters['to'], '2023-02-13');
+    },
+  );
 }

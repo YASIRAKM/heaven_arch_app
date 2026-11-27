@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:heavens_architecture/core/session/user_role.dart';
+import 'package:heavens_architecture/features/business_settings/domain/business_settings_rules.dart';
 import 'package:heavens_architecture/features/business_settings/domain/entities/new_member.dart';
 import 'package:heavens_architecture/features/business_settings/presentation/widgets/form_actions.dart';
 import 'package:heavens_architecture/features/business_settings/presentation/widgets/member_role_field.dart';
 import 'package:heavens_architecture/shared/widgets/callout.dart';
+import 'package:heavens_architecture/shared/widgets/server_field_errors.dart';
 
 /// Adds a member: email, name, optional phone and role. No password field:
 /// the server emails a new user a temporary password.
@@ -29,7 +31,7 @@ class AddMemberForm extends StatefulWidget {
   State<AddMemberForm> createState() => _AddMemberFormState();
 }
 
-class _AddMemberFormState extends State<AddMemberForm> {
+class _AddMemberFormState extends State<AddMemberForm> with ServerFieldErrors {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _email;
   late final TextEditingController _name;
@@ -39,9 +41,20 @@ class _AddMemberFormState extends State<AddMemberForm> {
   @override
   void initState() {
     super.initState();
+    initFieldErrors(widget.fieldErrors);
     _email = TextEditingController();
     _name = TextEditingController();
     _phone = TextEditingController();
+  }
+
+  @override
+  void didUpdateWidget(AddMemberForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    syncFieldErrors(
+      previous: oldWidget.fieldErrors,
+      current: widget.fieldErrors,
+      submitFinished: oldWidget.isSubmitting && !widget.isSubmitting,
+    );
   }
 
   @override
@@ -85,10 +98,10 @@ class _AddMemberFormState extends State<AddMemberForm> {
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: 'Email',
-              errorText: widget.fieldErrors['email'],
+              errorText: fieldError('email'),
             ),
-            validator: (v) =>
-                (v ?? '').trim().isEmpty ? 'Email is required.' : null,
+            onChanged: (_) => clearFieldError('email'),
+            validator: BusinessSettingsRules.validateRequiredEmail,
           ),
           TextFormField(
             controller: _name,
@@ -97,10 +110,10 @@ class _AddMemberFormState extends State<AddMemberForm> {
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: 'Full name',
-              errorText: widget.fieldErrors['fullName'],
+              errorText: fieldError('fullName'),
             ),
-            validator: (v) =>
-                (v ?? '').trim().isEmpty ? 'Full name is required.' : null,
+            onChanged: (_) => clearFieldError('fullName'),
+            validator: BusinessSettingsRules.validateFullName,
           ),
           TextFormField(
             controller: _phone,
@@ -110,14 +123,19 @@ class _AddMemberFormState extends State<AddMemberForm> {
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
               labelText: 'Phone (optional)',
-              errorText: widget.fieldErrors['phone'],
+              errorText: fieldError('phone'),
             ),
+            onChanged: (_) => clearFieldError('phone'),
+            validator: BusinessSettingsRules.validatePhone,
           ),
           MemberRoleField(
             value: _role,
             enabled: enabled,
-            error: widget.fieldErrors['role'],
-            onChanged: (role) => setState(() => _role = role),
+            error: fieldError('role'),
+            onChanged: (role) {
+              clearFieldError('role');
+              setState(() => _role = role);
+            },
           ),
           const Callout(
             message:

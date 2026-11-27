@@ -136,16 +136,17 @@ class _Content extends StatelessWidget {
               ),
             ),
           ),
-          Container(
-            padding: footerPadding,
-            decoration: footerDecoration,
-            child: Row(
-              spacing: 8,
-              children: [
-                for (final action in frame.actions) Expanded(child: action),
-              ],
+          if (frame.actions.isNotEmpty)
+            Container(
+              padding: footerPadding,
+              decoration: footerDecoration,
+              child: Row(
+                spacing: 8,
+                children: [
+                  for (final action in frame.actions) Expanded(child: action),
+                ],
+              ),
             ),
-          ),
         ],
       );
     }
@@ -155,16 +156,17 @@ class _Content extends StatelessWidget {
       children: [
         header,
         Flexible(child: SingleChildScrollView(child: body)),
-        Container(
-          padding: footerPadding,
-          decoration: footerDecoration,
-          child: Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
-            children: frame.actions,
+        if (frame.actions.isNotEmpty)
+          Container(
+            padding: footerPadding,
+            decoration: footerDecoration,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: frame.actions,
+            ),
           ),
-        ),
       ],
     );
   }

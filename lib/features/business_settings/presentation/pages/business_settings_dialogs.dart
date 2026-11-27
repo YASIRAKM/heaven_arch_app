@@ -10,68 +10,33 @@ import 'package:heavens_architecture/features/business_settings/presentation/wid
 import 'package:heavens_architecture/features/business_settings/presentation/widgets/edit_member_form.dart';
 import 'package:heavens_architecture/shared/error/failure_message.dart';
 import 'package:heavens_architecture/shared/state/async_write_state.dart';
+import 'package:heavens_architecture/shared/widgets/module/form/record_form_dialog.dart';
+import 'package:heavens_architecture/shared/widgets/module/module_dialog_frame.dart';
 
 /// Opens the settings editor. It closes itself once the server confirms.
 Future<void> showBusinessSettingsDialog(
   BuildContext context,
   BusinessSettings settings,
-) => showDialog<void>(
+) => showRecordFormDialog<void>(
   context: context,
-  builder: (_) => _DialogFrame(
-    title: 'Edit business settings',
-    child: _SettingsEditor(settings: settings),
-  ),
+  builder: (_) => _SettingsEditor(settings: settings),
 );
 
 /// Opens the add-member form.
-Future<void> showAddMemberDialog(BuildContext context) => showDialog<void>(
-  context: context,
-  builder: (_) =>
-      const _DialogFrame(title: 'Add member', child: _AddMemberEditor()),
-);
+Future<void> showAddMemberDialog(BuildContext context) =>
+    showRecordFormDialog<void>(
+      context: context,
+      builder: (_) => const _AddMemberEditor(),
+    );
 
 /// Opens the role and status editor for [member].
 Future<void> showEditMemberDialog(
   BuildContext context,
   BusinessMember member,
-) => showDialog<void>(
+) => showRecordFormDialog<void>(
   context: context,
-  builder: (_) => _DialogFrame(
-    title: 'Edit member',
-    child: _EditMemberEditor(member: member),
-  ),
+  builder: (_) => _EditMemberEditor(member: member),
 );
-
-class _DialogFrame extends StatelessWidget {
-  const _DialogFrame({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: context.textTheme.titleLarge),
-              ),
-              child,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _SettingsEditor extends ConsumerWidget {
   const _SettingsEditor({required this.settings});
@@ -87,13 +52,20 @@ class _SettingsEditor extends ConsumerWidget {
     });
     final state = ref.watch(businessSettingsEditorProvider);
     final failure = failureOf(state);
-    return BusinessSettingsForm(
-      initial: BusinessSettingsDraft.from(settings),
-      isSubmitting: state.isLoading,
-      errorMessage: failure == null ? null : failureMessage(failure),
-      fieldErrors: failure == null ? const {} : failureFieldErrors(failure),
-      onSubmit: ref.read(businessSettingsEditorProvider.notifier).save,
-      onCancel: () => Navigator.of(context).pop(),
+    return ModuleDialogFrame(
+      title: 'Edit business settings',
+      maxWidth: 560,
+      busy: state.isLoading,
+      onClose: () => Navigator.of(context).pop(),
+      actions: const [],
+      child: BusinessSettingsForm(
+        initial: BusinessSettingsDraft.from(settings),
+        isSubmitting: state.isLoading,
+        errorMessage: failure == null ? null : failureMessage(failure),
+        fieldErrors: failure == null ? const {} : failureFieldErrors(failure),
+        onSubmit: ref.read(businessSettingsEditorProvider.notifier).save,
+        onCancel: () => Navigator.of(context).pop(),
+      ),
     );
   }
 }
@@ -111,12 +83,19 @@ class _AddMemberEditor extends ConsumerWidget {
     });
     final state = ref.watch(memberEditorProvider);
     final failure = failureOf(state);
-    return AddMemberForm(
-      isSubmitting: state.isLoading,
-      errorMessage: failure == null ? null : failureMessage(failure),
-      fieldErrors: failure == null ? const {} : failureFieldErrors(failure),
-      onSubmit: ref.read(memberEditorProvider.notifier).add,
-      onCancel: () => Navigator.of(context).pop(),
+    return ModuleDialogFrame(
+      title: 'Add member',
+      maxWidth: 560,
+      busy: state.isLoading,
+      onClose: () => Navigator.of(context).pop(),
+      actions: const [],
+      child: AddMemberForm(
+        isSubmitting: state.isLoading,
+        errorMessage: failure == null ? null : failureMessage(failure),
+        fieldErrors: failure == null ? const {} : failureFieldErrors(failure),
+        onSubmit: ref.read(memberEditorProvider.notifier).add,
+        onCancel: () => Navigator.of(context).pop(),
+      ),
     );
   }
 }
@@ -136,13 +115,20 @@ class _EditMemberEditor extends ConsumerWidget {
     });
     final state = ref.watch(memberEditorProvider);
     final failure = failureOf(state);
-    return EditMemberForm(
-      member: member,
-      isSubmitting: state.isLoading,
-      errorMessage: failure == null ? null : failureMessage(failure),
-      fieldErrors: failure == null ? const {} : failureFieldErrors(failure),
-      onSubmit: ref.read(memberEditorProvider.notifier).change,
-      onCancel: () => Navigator.of(context).pop(),
+    return ModuleDialogFrame(
+      title: 'Edit member',
+      maxWidth: 560,
+      busy: state.isLoading,
+      onClose: () => Navigator.of(context).pop(),
+      actions: const [],
+      child: EditMemberForm(
+        member: member,
+        isSubmitting: state.isLoading,
+        errorMessage: failure == null ? null : failureMessage(failure),
+        fieldErrors: failure == null ? const {} : failureFieldErrors(failure),
+        onSubmit: ref.read(memberEditorProvider.notifier).change,
+        onCancel: () => Navigator.of(context).pop(),
+      ),
     );
   }
 }

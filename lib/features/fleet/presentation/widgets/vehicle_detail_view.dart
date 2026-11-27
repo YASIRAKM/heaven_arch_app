@@ -28,6 +28,7 @@ class VehicleDetailView extends StatelessWidget {
     required this.onOpenProject,
     this.projectNames = const AsyncData({}),
     this.onRetryProjectNames,
+    this.onOpenAttachment,
     this.returnContext,
     this.onReturn,
     this.onEditVehicle,
@@ -44,6 +45,7 @@ class VehicleDetailView extends StatelessWidget {
   /// card instead of a silent "Linked project".
   final AsyncValue<Map<String, String>> projectNames;
   final VoidCallback? onRetryProjectNames;
+  final ValueChanged<String>? onOpenAttachment;
   final ReturnContext? returnContext;
   final VoidCallback? onReturn;
   final VoidCallback onBack;
@@ -124,6 +126,7 @@ class VehicleDetailView extends StatelessWidget {
             projectNames: projectNames,
             onRetryProjectNames: onRetryProjectNames,
             onOpenProject: onOpenProject,
+            onOpenAttachment: onOpenAttachment,
             onCorrect: onCorrectEntry,
             onVoid: onVoidEntry,
           ),

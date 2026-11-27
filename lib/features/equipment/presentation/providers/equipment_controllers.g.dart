@@ -178,7 +178,7 @@ final class ExpenseListControllerProvider
 }
 
 String _$expenseListControllerHash() =>
-    r'9edb5e76ed39687b877cc6db6decf4345571adb7';
+    r'5279ce9571a784998b59d8ef74cd101be391f389';
 
 /// One page of a view (`GET /assets-and-expenses?kind=&status=`). Rebuilds
 /// when the query changes, keeping the previous rows while it reloads.
@@ -278,7 +278,7 @@ final class EquipmentCountsControllerProvider
 }
 
 String _$equipmentCountsControllerHash() =>
-    r'fb405ec21aa74f685cc85102ca050792768aebb6';
+    r'f429422702ad49faa1b42c2a83732c4095d7e314';
 
 /// Counts come from each list's `totalCount` with a page size of one; the
 /// API has no summary endpoint for this module, and amounts are not summed
@@ -346,7 +346,7 @@ final class MonthToDateOverheadsControllerProvider
 }
 
 String _$monthToDateOverheadsControllerHash() =>
-    r'e0eead77a8f5fa33545665bc8ef13ec7428cbda0';
+    r'3e6bc2fd014750c1c5fe0dccf29951071889a6c0';
 
 /// Month-to-date overhead spend from the server's dashboard totals
 /// (`GET /reports/dashboard`, `overheadExpenses`). Owner and Administrator
@@ -420,7 +420,7 @@ final class ExpenseDetailControllerProvider
 }
 
 String _$expenseDetailControllerHash() =>
-    r'c9b85e8a5128bb3fd4d0b54069272812bff3cba1';
+    r'6f988ef23a7eb884bbcb736698996976d67b688c';
 
 /// One record, by the `:expenseId` path parameter.
 
@@ -511,7 +511,7 @@ final class EquipmentProjectNamesControllerProvider
 }
 
 String _$equipmentProjectNamesControllerHash() =>
-    r'c1a80cec6fca1a9d3ea4311dbcd1c0d59ecf368c';
+    r'e29ebbbc12f7dbba066982c0d3f97f111eaca124';
 
 /// Project names for the Allocation column and detail page. Any member may
 /// list projects; supervisors see their assigned ones.

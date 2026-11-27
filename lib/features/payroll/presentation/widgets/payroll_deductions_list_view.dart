@@ -8,6 +8,7 @@ import 'package:heavens_architecture/features/payroll/presentation/widgets/payro
 import 'package:heavens_architecture/shared/formatting/date_format.dart';
 import 'package:heavens_architecture/shared/widgets/callout.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_action.dart';
+import 'package:heavens_architecture/shared/widgets/module/module_handoff.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_list_scaffold.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_records_card.dart';
 import 'package:heavens_architecture/shared/widgets/records_table.dart';
@@ -24,6 +25,8 @@ class PayrollDeductionsListView extends StatelessWidget {
     required this.onRetry,
     this.onAdd,
     this.addDisabledReason,
+    this.returnContext,
+    this.onReturn,
     super.key,
   });
 
@@ -34,6 +37,8 @@ class PayrollDeductionsListView extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback? onAdd;
   final String? addDisabledReason;
+  final ReturnContext? returnContext;
+  final VoidCallback? onReturn;
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +58,14 @@ class PayrollDeductionsListView extends StatelessWidget {
         selected: PayrollListView.deductions,
         onChanged: onViewChanged,
       ),
-      notices: const [
-        Callout(
+      notices: [
+        if (returnContext case final back?)
+          if (onReturn case final returnTap?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ReturnLink(returnContext: back, onPressed: returnTap),
+            ),
+        const Callout(
           message:
               'Approved deductions dated inside a week are applied when that '
               'week is generated. Once applied, a deduction can no longer be '

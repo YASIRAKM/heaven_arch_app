@@ -388,5 +388,33 @@ void main() {
       );
       expect(find.text('Reload project names'), findsOneWidget);
     });
+
+    testWidgets('entry attachment link opens the file viewer with returnTo', (
+      tester,
+    ) async {
+      when(() => repository.getVehicleLedger(any())).thenAnswer(
+        (_) async => Right<Failure, VehicleLedger>(
+          tataLedger.copyWith(
+            transactions: [
+              tataLedger.transactions.first.copyWith(attachmentId: 'att-7'),
+            ],
+          ),
+        ),
+      );
+      final router = await pumpFleetRoutes(
+        tester,
+        location: '/operations/fleet/$vehicleId',
+        size: const Size(1280, 2400),
+        repository: repository,
+        lookup: lookup,
+      );
+
+      await tester.tap(find.text('Open attachment'));
+      await tester.pumpAndSettle();
+
+      final uri = Uri.parse(fleetLocationOf(router));
+      expect(uri.path, '/files/att-7');
+      expect(uri.queryParameters['returnTo'], '/operations/fleet/$vehicleId');
+    });
   });
 }

@@ -20,12 +20,14 @@ class VendorPaymentsTab extends StatelessWidget {
     required this.payments,
     required this.onRetry,
     required this.onOpenProject,
+    this.onOpenCashbook,
     super.key,
   });
 
   final AsyncValue<List<VendorPayment>> payments;
   final VoidCallback onRetry;
   final ValueChanged<String> onOpenProject;
+  final ValueChanged<VendorPayment>? onOpenCashbook;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +77,7 @@ class VendorPaymentsTab extends StatelessWidget {
               child: _PaymentTile(
                 payment: payment,
                 onOpenProject: onOpenProject,
+                onOpenCashbook: onOpenCashbook,
               ),
             );
           },
@@ -85,10 +88,15 @@ class VendorPaymentsTab extends StatelessWidget {
 }
 
 class _PaymentTile extends StatelessWidget {
-  const _PaymentTile({required this.payment, required this.onOpenProject});
+  const _PaymentTile({
+    required this.payment,
+    required this.onOpenProject,
+    this.onOpenCashbook,
+  });
 
   final VendorPayment payment;
   final ValueChanged<String> onOpenProject;
+  final ValueChanged<VendorPayment>? onOpenCashbook;
 
   @override
   Widget build(BuildContext context) {
@@ -132,10 +140,21 @@ class _PaymentTile extends StatelessWidget {
             if (reference != null && reference.isNotEmpty)
               Text('Reference: $reference'),
             if (notes != null && notes.isNotEmpty) Text(notes, style: muted),
-            if (projectId != null)
-              TextButton(
-                onPressed: () => onOpenProject(projectId),
-                child: const Text('Open project'),
+            if (projectId != null || onOpenCashbook != null)
+              Wrap(
+                spacing: 4,
+                children: [
+                  if (projectId != null)
+                    TextButton(
+                      onPressed: () => onOpenProject(projectId),
+                      child: const Text('Open project'),
+                    ),
+                  if (onOpenCashbook case final openCashbook?)
+                    TextButton(
+                      onPressed: () => openCashbook(payment),
+                      child: const Text('View in cashbook'),
+                    ),
+                ],
               ),
           ],
         ),

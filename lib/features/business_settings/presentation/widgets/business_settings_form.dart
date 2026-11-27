@@ -1,9 +1,11 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:heavens_architecture/features/business_settings/domain/business_settings_rules.dart';
 import 'package:heavens_architecture/features/business_settings/domain/entities/business_settings_draft.dart';
 import 'package:heavens_architecture/features/business_settings/domain/entities/week_day.dart';
 import 'package:heavens_architecture/features/business_settings/presentation/business_settings_labels.dart';
 import 'package:heavens_architecture/shared/widgets/callout.dart';
+import 'package:heavens_architecture/shared/widgets/server_field_errors.dart';
 import 'package:heavens_architecture/shared/widgets/submit_button.dart';
 
 /// Edits every field of `PUT /business`. Keeps the typed values after a
@@ -32,7 +34,8 @@ class BusinessSettingsForm extends StatefulWidget {
   State<BusinessSettingsForm> createState() => _BusinessSettingsFormState();
 }
 
-class _BusinessSettingsFormState extends State<BusinessSettingsForm> {
+class _BusinessSettingsFormState extends State<BusinessSettingsForm>
+    with ServerFieldErrors {
   final _formKey = GlobalKey<FormState>();
   late final Map<String, TextEditingController> _text;
   late WeekDay _weekStartsOn;
@@ -40,6 +43,7 @@ class _BusinessSettingsFormState extends State<BusinessSettingsForm> {
   @override
   void initState() {
     super.initState();
+    initFieldErrors(widget.fieldErrors);
     final d = widget.initial;
     _text = {
       'name': TextEditingController(text: d.name),
@@ -61,6 +65,16 @@ class _BusinessSettingsFormState extends State<BusinessSettingsForm> {
       ),
     };
     _weekStartsOn = d.weekStartsOn;
+  }
+
+  @override
+  void didUpdateWidget(BusinessSettingsForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    syncFieldErrors(
+      previous: oldWidget.fieldErrors,
+      current: widget.fieldErrors,
+      submitFinished: oldWidget.isSubmitting && !widget.isSubmitting,
+    );
   }
 
   @override
@@ -102,15 +116,18 @@ class _BusinessSettingsFormState extends State<BusinessSettingsForm> {
     TextInputType? keyboard,
     List<String>? autofill,
     bool isDecimal = false,
+    FormFieldValidator<String>? validator,
   }) => _SettingField(
     controller: _text[field]!,
     label: label,
     helper: helper,
-    error: widget.fieldErrors[field],
+    error: fieldError(field),
     enabled: !widget.isSubmitting,
     keyboard: keyboard,
     autofill: autofill,
     isDecimal: isDecimal,
+    onChanged: (_) => clearFieldError(field),
+    validator: validator,
   );
 
   @override
@@ -127,50 +144,64 @@ class _BusinessSettingsFormState extends State<BusinessSettingsForm> {
             'name',
             'Business name',
             autofill: const [AutofillHints.organizationName],
+            validator: BusinessSettingsRules.validateName,
           ),
           _field(
             'address',
             'Address',
             autofill: const [AutofillHints.fullStreetAddress],
+            validator: BusinessSettingsRules.validateAddress,
           ),
           _field(
             'phone',
             'Phone',
             keyboard: TextInputType.phone,
             autofill: const [AutofillHints.telephoneNumber],
+            validator: BusinessSettingsRules.validatePhone,
           ),
           _field(
             'email',
             'Email',
             keyboard: TextInputType.emailAddress,
             autofill: const [AutofillHints.email],
+            validator: BusinessSettingsRules.validateOptionalEmail,
           ),
           _field(
             'currency',
             'Currency',
             helper: 'Three-letter code, such as INR',
+            validator: BusinessSettingsRules.validateCurrency,
           ),
           _field(
             'timeZoneId',
             'Time zone',
             helper: 'Time zone id, such as Asia/Kolkata',
+            validator: BusinessSettingsRules.validateTimeZoneId,
           ),
           DropdownButtonFormField<WeekDay>(
             initialValue: _weekStartsOn == WeekDay.unknown
                 ? null
                 : _weekStartsOn,
+            // Without isExpanded a long day name overflows at 320 px and 2x text.
+            isExpanded: true,
             decoration: InputDecoration(
               labelText: 'Week starts on',
-              errorText: widget.fieldErrors['weekStartsOn'],
+              errorText: fieldError('weekStartsOn'),
             ),
             items: [
               for (final day in WeekDay.values)
                 if (day != WeekDay.unknown)
-                  DropdownMenuItem(value: day, child: Text(day.label)),
+                  DropdownMenuItem(
+                    value: day,
+                    child: Text(day.label, overflow: TextOverflow.ellipsis),
+                  ),
             ],
             onChanged: widget.isSubmitting
                 ? null
-                : (day) => setState(() => _weekStartsOn = day ?? _weekStartsOn),
+                : (day) {
+                    clearFieldError('weekStartsOn');
+                    setState(() => _weekStartsOn = day ?? _weekStartsOn);
+                  },
             validator: (day) => day == null ? 'Choose a day.' : null,
           ),
           const Callout(
@@ -184,28 +215,33 @@ class _BusinessSettingsFormState extends State<BusinessSettingsForm> {
             'Half day counts as',
             helper: '0 to 1 day',
             isDecimal: true,
+            validator: BusinessSettingsRules.validateUnitFraction,
           ),
           _field(
             'leaveUnits',
             'Leave counts as',
             helper: '0 to 1 day',
             isDecimal: true,
+            validator: BusinessSettingsRules.validateUnitFraction,
           ),
           _field(
             'monthlyToDailyDivisor',
             'Days per month for daily wage',
             helper: 'Monthly pay is divided by this (1 to 31)',
             isDecimal: true,
+            validator: BusinessSettingsRules.validateMonthlyDivisor,
           ),
           _field(
             'quotationNumberPrefix',
             'Quotation number prefix',
             helper: 'Letters and digits, up to 10',
+            validator: BusinessSettingsRules.validateNumberPrefix,
           ),
           _field(
             'settlementNumberPrefix',
             'Settlement number prefix',
             helper: 'Letters and digits, up to 10',
+            validator: BusinessSettingsRules.validateNumberPrefix,
           ),
           Wrap(
             alignment: WrapAlignment.end,
@@ -239,6 +275,8 @@ class _SettingField extends StatelessWidget {
     this.error,
     this.keyboard,
     this.autofill,
+    this.onChanged,
+    this.validator,
   });
 
   final TextEditingController controller;
@@ -249,6 +287,8 @@ class _SettingField extends StatelessWidget {
   final bool isDecimal;
   final TextInputType? keyboard;
   final List<String>? autofill;
+  final ValueChanged<String>? onChanged;
+  final FormFieldValidator<String>? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -267,11 +307,14 @@ class _SettingField extends StatelessWidget {
         errorText: error,
         errorMaxLines: 3,
       ),
-      validator: isDecimal
-          ? (value) => Decimal.tryParse(value?.trim() ?? '') == null
-                ? 'Enter a number.'
-                : null
-          : null,
+      onChanged: onChanged,
+      validator:
+          validator ??
+          (isDecimal
+              ? (value) => Decimal.tryParse(value?.trim() ?? '') == null
+                    ? 'Enter a number.'
+                    : null
+              : null),
     );
   }
 }

@@ -92,6 +92,21 @@ void main() {
     });
   }
 
+  testWidgets('fits 320 wide at 2x text with a loaded template', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(tester, width: 320);
+
+    await tester.ensureVisible(find.textContaining('Residential construction'));
+    await tester.tap(find.textContaining('Residential construction'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Phase 01'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('an empty builder asks for a title and a phase', (tester) async {
     final host = await _open(tester);
 

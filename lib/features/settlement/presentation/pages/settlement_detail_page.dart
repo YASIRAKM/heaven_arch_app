@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heavens_architecture/app/router/routes.dart';
 import 'package:heavens_architecture/core/error/failures.dart';
+import 'package:heavens_architecture/core/providers/core_providers.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
 import 'package:heavens_architecture/features/settlement/domain/entities/settlement.dart';
 import 'package:heavens_architecture/features/settlement/presentation/models/settlement_view_mapper.dart';
@@ -67,9 +68,10 @@ class SettlementDetailPage extends ConsumerWidget {
   }
 
   /// Reports the end of a certificate download. On web the browser takes
-  /// the file without a path (null), so only a known location is announced.
+  /// the file without a local path (null).
   void _onCertificateChanged(
     BuildContext context,
+    WidgetRef ref,
     AsyncValue<Uri?>? previous,
     AsyncValue<Uri?> next,
   ) {
@@ -77,8 +79,12 @@ class SettlementDetailPage extends ConsumerWidget {
     switch (next) {
       case AsyncError(:final Failure error):
         _snack(context, failureMessage(error));
-      case AsyncData(value: final Uri _):
-        _snack(context, 'Certificate saved.');
+      case AsyncData(:final Uri? value):
+        if (value != null) {
+          _snack(context, 'Certificate saved.');
+        } else if (ref.read(platformInfoProvider).isWeb) {
+          _snack(context, 'Certificate download started.');
+        }
       case _:
         break;
     }
@@ -105,7 +111,7 @@ class SettlementDetailPage extends ConsumerWidget {
         : ref.watch(projectSettlementHistoryProvider(projectId)).value;
     ref.listen(
       settlementCertificateControllerProvider,
-      (previous, next) => _onCertificateChanged(context, previous, next),
+      (previous, next) => _onCertificateChanged(context, ref, previous, next),
     );
     final certificate = ref.watch(settlementCertificateControllerProvider);
     final loadedId = loaded?.id;

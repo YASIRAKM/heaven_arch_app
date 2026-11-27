@@ -130,8 +130,18 @@ class ProjectsListView extends StatelessWidget {
               ),
             ],
       notices: [
-        if (clientName != null)
+        if (clientName != null) ...[
           Callout(message: 'Showing projects owned by $clientName.'),
+          if (onClearClientFilter != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ActionChip(
+                avatar: const Icon(LucideIcons.x, size: 14),
+                label: const Text('Clear client filter'),
+                onPressed: onClearClientFilter,
+              ),
+            ),
+        ],
       ],
       recordsTitle: pickerMode ? 'Recent projects' : 'Project directory',
       records: records,

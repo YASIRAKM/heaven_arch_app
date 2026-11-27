@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
+import 'package:heavens_architecture/core/session/user_role.dart';
+import 'package:heavens_architecture/features/attendance/domain/entities/attendance_matrix.dart';
 import 'package:heavens_architecture/features/attendance/presentation/models/attendance_permissions.dart';
 import 'package:heavens_architecture/features/attendance/presentation/models/attendance_route_query.dart';
 import 'package:heavens_architecture/features/attendance/presentation/pages/attendance_navigation.dart';
 import 'package:heavens_architecture/features/attendance/presentation/pages/attendance_record_flow.dart';
+import 'package:heavens_architecture/features/attendance/presentation/providers/attendance_form_options_controller.dart';
 import 'package:heavens_architecture/features/attendance/presentation/providers/attendance_matrix_controller.dart';
 import 'package:heavens_architecture/features/attendance/presentation/providers/attendance_period_controller.dart';
 import 'package:heavens_architecture/features/attendance/presentation/widgets/attendance_matrix_view.dart';
@@ -39,6 +42,7 @@ class AttendanceMatrixPage extends ConsumerWidget {
     final role = ref.watch(currentUserRoleProvider);
     final returnContext = ReturnContext.fromUri(location);
     final here = AttendanceNavigation.here(location);
+    final scopeLabel = _resolveScopeLabel(ref, query, role, matrix.value?.rows);
 
     void show(AttendanceRouteQuery next) =>
         AttendanceNavigation.show(context, next, keep: returnContext);
@@ -47,6 +51,7 @@ class AttendanceMatrixPage extends ConsumerWidget {
       matrix: matrix,
       period: period,
       query: query,
+      scopeLabel: scopeLabel,
       onViewChanged: (view) => show(query.withView(view)),
       onPreviousWeek: () => show(query.withDate(query.date.subtract(_week))),
       onNextWeek: () => show(query.withDate(query.date.add(_week))),
@@ -83,6 +88,41 @@ class AttendanceMatrixPage extends ConsumerWidget {
           ? null
           : () => context.go(returnContext.path),
     );
+  }
+
+  static String? _resolveScopeLabel(
+    WidgetRef ref,
+    AttendanceRouteQuery query,
+    UserRole? role,
+    List<AttendanceMatrixRow>? rows,
+  ) {
+    final employeeId = query.employeeId;
+    if (employeeId != null) {
+      if (rows != null) {
+        for (final row in rows) {
+          if (row.employeeId == employeeId) return row.employeeName;
+        }
+      }
+      if (AttendancePermissions.canRecord(role)) {
+        return ref
+            .watch(attendanceEmployeeOptionsControllerProvider)
+            .value
+            ?.where((e) => e.id == employeeId)
+            .firstOrNull
+            ?.fullName;
+      }
+      return null;
+    }
+    final projectId = query.projectId;
+    if (projectId != null && AttendancePermissions.canRecord(role)) {
+      return ref
+          .watch(attendanceProjectOptionsControllerProvider)
+          .value
+          ?.where((p) => p.id == projectId)
+          .firstOrNull
+          ?.name;
+    }
+    return null;
   }
 
   Future<void> _pickDate(

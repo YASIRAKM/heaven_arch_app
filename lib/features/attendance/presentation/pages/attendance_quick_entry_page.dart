@@ -138,6 +138,9 @@ class AttendanceQuickEntryPage extends ConsumerWidget {
       ),
       onOpenRecord: (id) =>
           context.go(AttendanceNavigation.record(id, back: here)),
+      onReviewPayroll: AttendancePermissions.canOpenPayroll(role)
+          ? () => context.go(AttendanceNavigation.payroll(date, back: here))
+          : null,
       onRetry: () {
         ref
           ..invalidate(attendanceEmployeeOptionsControllerProvider)

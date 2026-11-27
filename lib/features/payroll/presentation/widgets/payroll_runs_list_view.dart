@@ -11,6 +11,7 @@ import 'package:heavens_architecture/shared/formatting/money_format.dart';
 import 'package:heavens_architecture/shared/widgets/callout.dart';
 import 'package:heavens_architecture/shared/widgets/metric_grid.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_action.dart';
+import 'package:heavens_architecture/shared/widgets/module/module_handoff.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_list_scaffold.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_option.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_records_card.dart';
@@ -55,6 +56,8 @@ class PayrollRunsListView extends StatelessWidget {
     this.handoffWeek,
     this.lookupError,
     this.onReloadLookups,
+    this.returnContext,
+    this.onReturn,
     super.key,
   });
 
@@ -76,6 +79,8 @@ class PayrollRunsListView extends StatelessWidget {
   /// Why the generate form's settings could not be loaded.
   final String? lookupError;
   final VoidCallback? onReloadLookups;
+  final ReturnContext? returnContext;
+  final VoidCallback? onReturn;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +117,12 @@ class PayrollRunsListView extends StatelessWidget {
       ),
       metrics: latest == null ? const [] : _metrics(latest),
       notices: [
+        if (returnContext case final back?)
+          if (onReturn case final returnTap?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ReturnLink(returnContext: back, onPressed: returnTap),
+            ),
         if (week != null)
           Callout(
             message:

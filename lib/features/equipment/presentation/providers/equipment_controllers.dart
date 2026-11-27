@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:fpdart/fpdart.dart';
 import 'package:heavens_architecture/core/error/failures.dart';
 import 'package:heavens_architecture/core/providers/retry_policy.dart';
+import 'package:heavens_architecture/core/sync/data_revision.dart';
+import 'package:heavens_architecture/core/sync/ledger_revision.dart';
 import 'package:heavens_architecture/core/usecase/paged.dart';
 import 'package:heavens_architecture/core/usecase/usecase.dart';
 import 'package:heavens_architecture/features/equipment/domain/entities/asset_expense.dart';
@@ -66,6 +68,7 @@ class ExpenseListController extends _$ExpenseListController {
     AssetExpenseKind kind,
     ExpenseStatus? status,
   ) async {
+    ref.watch(ledgerRevisionProvider);
     final page = ref.watch(expenseListQueryControllerProvider(kind, status));
     final result = await ref
         .watch(getAssetExpensesProvider)
@@ -81,6 +84,7 @@ class ExpenseListController extends _$ExpenseListController {
 class EquipmentCountsController extends _$EquipmentCountsController {
   @override
   Future<EquipmentCounts> build() async {
+    ref.watch(ledgerRevisionProvider);
     final getList = ref.watch(getAssetExpensesProvider);
     Future<int> count(AssetExpenseKind kind) async {
       final result = await getList(
@@ -114,6 +118,7 @@ class EquipmentCountsController extends _$EquipmentCountsController {
 class MonthToDateOverheadsController extends _$MonthToDateOverheadsController {
   @override
   Future<OverheadPeriodTotal> build() async {
+    ref.watch(ledgerRevisionProvider);
     final result = await ref
         .watch(getMonthToDateOverheadsProvider)
         .call(const NoParams());
@@ -126,6 +131,7 @@ class MonthToDateOverheadsController extends _$MonthToDateOverheadsController {
 class ExpenseDetailController extends _$ExpenseDetailController {
   @override
   Future<AssetExpense> build(String expenseId) async {
+    ref.watch(ledgerRevisionProvider);
     final result = await ref.watch(getAssetExpenseProvider).call(expenseId);
     return equipmentResult(result);
   }
@@ -138,6 +144,7 @@ class EquipmentProjectNamesController
     extends _$EquipmentProjectNamesController {
   @override
   Future<Map<String, String>> build() async {
+    ref.watch(dataRevisionProvider(DataTopic.projects));
     final result = await ref
         .watch(getEquipmentProjectOptionsProvider)
         .call(const NoParams());

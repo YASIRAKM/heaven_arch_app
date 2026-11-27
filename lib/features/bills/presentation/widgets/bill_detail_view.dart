@@ -4,6 +4,7 @@ import 'package:heavens_architecture/features/bills/presentation/bills_labels.da
 import 'package:heavens_architecture/features/bills/presentation/widgets/bill_amounts_card.dart';
 import 'package:heavens_architecture/features/bills/presentation/widgets/bill_lines_card.dart';
 import 'package:heavens_architecture/features/bills/presentation/widgets/bill_returns_card.dart';
+import 'package:heavens_architecture/features/materials/domain/entities/file_attachment.dart';
 import 'package:heavens_architecture/features/materials/domain/entities/material_bill.dart';
 import 'package:heavens_architecture/shared/formatting/date_format.dart';
 import 'package:heavens_architecture/shared/formatting/money_format.dart';
@@ -35,6 +36,7 @@ class BillDetailView extends StatelessWidget {
     this.onVoid,
     this.onOpenVendor,
     this.onOpenProject,
+    this.onOpenAttachment,
     this.busy = false,
     super.key,
   });
@@ -60,6 +62,7 @@ class BillDetailView extends StatelessWidget {
   final VoidCallback? onVoid;
   final VoidCallback? onOpenVendor;
   final VoidCallback? onOpenProject;
+  final ValueChanged<FileAttachment>? onOpenAttachment;
 
   final bool busy;
 
@@ -162,7 +165,7 @@ class BillDetailView extends StatelessWidget {
             BillAmountsCard(bill: bill),
             BillLinesCard(bill: bill),
             if (bill.returns.isNotEmpty) BillReturnsCard(bill: bill),
-            _FilesCard(bill: bill),
+            _FilesCard(bill: bill, onOpenAttachment: onOpenAttachment),
           ],
         );
       },
@@ -203,12 +206,14 @@ class _ContextCard extends StatelessWidget {
 }
 
 class _FilesCard extends StatelessWidget {
-  const _FilesCard({required this.bill});
+  const _FilesCard({required this.bill, this.onOpenAttachment});
 
   final MaterialBill bill;
+  final ValueChanged<FileAttachment>? onOpenAttachment;
 
   @override
   Widget build(BuildContext context) {
+    final open = onOpenAttachment;
     return SurfaceCard(
       title: 'Source files',
       subtitle: 'Bill photos and PDFs',
@@ -220,6 +225,7 @@ class _FilesCard extends StatelessWidget {
                   DetailField(
                     label: file.contentType,
                     value: file.originalFileName,
+                    onTap: open == null ? null : () => open(file),
                   ),
               ],
       ),

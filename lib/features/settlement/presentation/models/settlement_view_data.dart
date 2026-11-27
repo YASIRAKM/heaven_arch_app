@@ -20,6 +20,7 @@ final class SettlementViewData {
     this.quotations = const [],
     this.notes,
     this.hasCertificate = false,
+    this.hasRecordedApprover = false,
     this.finalizedAtUtc,
     this.createdAtUtc,
   });
@@ -43,6 +44,9 @@ final class SettlementViewData {
 
   /// The server issued the closing certificate on finalize.
   final bool hasCertificate;
+
+  /// True when the server recorded who finalized this snapshot.
+  final bool hasRecordedApprover;
   final DateTime? finalizedAtUtc;
   final DateTime? createdAtUtc;
 

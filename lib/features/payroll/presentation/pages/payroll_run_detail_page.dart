@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heavens_architecture/app/router/routes.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
+import 'package:heavens_architecture/core/utils/date_only.dart';
 import 'package:heavens_architecture/core/utils/extensions/context_extensions.dart';
+import 'package:heavens_architecture/features/cashbook/domain/entities/cashbook_enums.dart';
 import 'package:heavens_architecture/features/payroll/domain/entities/payroll_payment.dart';
 import 'package:heavens_architecture/features/payroll/domain/entities/payroll_run.dart';
 import 'package:heavens_architecture/features/payroll/presentation/models/payroll_action_result.dart';
@@ -82,7 +84,22 @@ class PayrollRunDetailPage extends ConsumerWidget {
           ),
         );
       case PayrollLineChoice.cashbook:
-        context.go(handoffLocation(AppRoutes.cashbook, returnTo: here));
+        final paidDate = payment.paidDate;
+        final day = paidDate == null ? null : DateOnly.format(paidDate);
+        context.go(
+          handoffLocation(
+            AppRoutes.cashbook,
+            query: {
+              CashbookQuery.sourceType: CashSourceTypes.payrollPayment,
+              CashbookQuery.sourceId: payment.id,
+              if (day != null) ...{
+                CashbookQuery.from: day,
+                CashbookQuery.to: day,
+              },
+            },
+            returnTo: here,
+          ),
+        );
       case PayrollLineChoice.edit || PayrollLineChoice.delete:
         return;
     }

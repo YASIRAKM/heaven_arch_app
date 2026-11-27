@@ -332,6 +332,15 @@ void main() {
       expect(find.text('Reversed'), findsOneWidget);
     });
 
+    for (final MapEntry(key: name, value: result) in results.entries) {
+      if (name != 'profit and loss') {
+        testLayoutMatrix(
+          '$name preview',
+          () => preview(report: AsyncData(result), onExport: () {}),
+        );
+      }
+    }
+
     testLayoutMatrix(
       'the profit and loss preview',
       () => preview(
@@ -470,15 +479,19 @@ void main() {
   });
 
   group('dialogs', () {
-    testWidgets('export result shows the link and copies it', (tester) async {
+    testWidgets('export result shows the link, copies it and opens it', (
+      tester,
+    ) async {
       _setSize(tester, const Size(1280, 900));
       String? copied;
+      String? opened;
       var shared = false;
       await tester.pumpApp(
         ExportResultDialog(
           job: exportJob(),
           downloadLink: 'https://api.example.com/api/v1/files/1',
           onCopyLink: (link) => copied = link,
+          onOpenLink: (link) => opened = link,
           onClose: () {},
           onCreateShare: () => shared = true,
         ),
@@ -488,10 +501,37 @@ void main() {
       expect(find.text('Export ready'), findsOneWidget);
       expect(find.text('10.4 KB'), findsOneWidget);
       await tester.tap(find.text('Copy link'));
+      await tester.tap(find.text('Open link'));
       await tester.tap(find.text('Create share link'));
       expect(copied, 'https://api.example.com/api/v1/files/1');
+      expect(opened, 'https://api.example.com/api/v1/files/1');
       expect(shared, isTrue);
     });
+
+    testLayoutMatrix(
+      'export result dialog',
+      () => ExportResultDialog(
+        job: exportJob(),
+        downloadLink: 'https://api.example.com/api/v1/files/1',
+        onCopyLink: (_) {},
+        onOpenLink: (_) {},
+        onClose: () {},
+        onCreateShare: () {},
+      ),
+    );
+
+    testLayoutMatrix(
+      'share link dialog',
+      () => ShareLinkDialog(
+        link: shareLink(),
+        url: 'https://api.example.com/api/v1/shared/t',
+        state: ShareLinkState.active,
+        onCopyLink: (_) {},
+        onOpenLink: (_) {},
+        onClose: () {},
+        onRevoke: () {},
+      ),
+    );
 
     testWidgets('a failed export shows the server error and no share', (
       tester,
