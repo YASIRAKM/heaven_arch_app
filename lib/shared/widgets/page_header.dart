@@ -32,7 +32,9 @@ class PageHeader extends StatelessWidget {
       size: size,
     );
     if (actions.isEmpty) return copy;
-    final buttons = Wrap(
+    Wrap buildButtons(WrapAlignment alignment) => Wrap(
+      alignment: alignment,
+      runAlignment: alignment,
       spacing: 9,
       runSpacing: 9,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -42,16 +44,31 @@ class PageHeader extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
-        children: [copy, buttons],
+        children: [copy, buildButtons(WrapAlignment.start)],
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 20,
-      children: [
-        Expanded(child: copy),
-        Flexible(child: buttons),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scaledBreak = MediaQuery.textScalerOf(context).scale(420);
+        if (constraints.maxWidth < scaledBreak) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [copy, buildButtons(WrapAlignment.start)],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 20,
+          children: [
+            Expanded(child: copy),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.5),
+              child: buildButtons(WrapAlignment.end),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/misc.dart';
+import 'package:heavens_architecture/app/di/workspace_action_launcher_impl.dart';
 import 'package:heavens_architecture/features/bills/presentation/providers/bills_providers.dart';
 import 'package:heavens_architecture/features/cashbook/presentation/providers/cashbook_projects_link.dart';
 import 'package:heavens_architecture/features/clients/presentation/providers/projects_module_link.dart';
+import 'package:heavens_architecture/features/dashboard/presentation/providers/dashboard_links.dart';
 import 'package:heavens_architecture/features/materials/di/materials_providers.dart';
 import 'package:heavens_architecture/features/projects/presentation/providers/projects_providers.dart';
+import 'package:heavens_architecture/features/projects/presentation/providers/workspace_action_launcher.dart';
+import 'package:heavens_architecture/features/reports/presentation/providers/reports_providers.dart';
 import 'package:heavens_architecture/features/settlement/presentation/providers/settlement_projects_link.dart';
 
 /// Cross-feature bindings (F15).
@@ -31,5 +35,17 @@ final List<Override> featureBindings = [
   // Cashbook: optional project attribution on manual cash movements.
   cashbookProjectsRepositoryProvider.overrideWith(
     (ref) => ref.watch(projectsRepositoryProvider),
+  ),
+  // Dashboard: live KPIs for Owner/Admin and active projects snapshot.
+  dashboardReportsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(reportsRepositoryProvider),
+  ),
+  dashboardProjectsRepositoryProvider.overrideWith(
+    (ref) => ref.watch(projectsRepositoryProvider),
+  ),
+  // Projects workspace: open quotation, credit, debit, bill and settlement
+  // creation flows directly in place without leaving the workspace.
+  workspaceActionLauncherProvider.overrideWithValue(
+    const WorkspaceActionLauncherImpl(),
   ),
 ];

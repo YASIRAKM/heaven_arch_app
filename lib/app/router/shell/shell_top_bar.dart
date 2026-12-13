@@ -5,8 +5,9 @@ import 'package:heavens_architecture/core/utils/extensions/context_extensions.da
 import 'package:heavens_architecture/shared/responsive/breakpoints.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Breadcrumb, global search and theme toggle, as the prototype's `.topbar`.
-/// On compact screens search sits behind a button to keep the bar short.
+/// App bar on compact mobile (with an optional leading Back button) and top
+/// bar on medium/expanded screens (breadcrumb, quick feature switcher, global
+/// search and theme toggle).
 class ShellTopBar extends StatelessWidget {
   const ShellTopBar({
     required this.section,
@@ -15,6 +16,8 @@ class ShellTopBar extends StatelessWidget {
     required this.searchFocus,
     required this.isSearchOpen,
     required this.onToggleSearch,
+    this.onBack,
+    this.onOpenAllFeatures,
     this.account,
     super.key,
   });
@@ -25,6 +28,8 @@ class ShellTopBar extends StatelessWidget {
   final FocusNode searchFocus;
   final bool isSearchOpen;
   final VoidCallback onToggleSearch;
+  final VoidCallback? onBack;
+  final VoidCallback? onOpenAllFeatures;
 
   /// The account control, at the end of the bar.
   final Widget? account;
@@ -32,6 +37,7 @@ class ShellTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compact = size == ScreenSize.compact;
+    final expanded = size == ScreenSize.expanded;
     final breadcrumb = Expanded(
       child: _Breadcrumb(section: section, title: title),
     );
@@ -42,7 +48,12 @@ class ShellTopBar extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: EdgeInsets.fromLTRB(
+          compact && onBack != null ? 4 : 16,
+          compact ? 6 : 8,
+          16,
+          compact ? 6 : 8,
+        ),
         child: compact
             ? Column(
                 mainAxisSize: MainAxisSize.min,
@@ -50,6 +61,7 @@ class ShellTopBar extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      if (onBack != null) BackButton(onPressed: onBack),
                       breadcrumb,
                       IconButton(
                         tooltip: isSearchOpen ? 'Hide search' : 'Search',
@@ -68,8 +80,24 @@ class ShellTopBar extends StatelessWidget {
                 spacing: 12,
                 children: [
                   breadcrumb,
+                  if (onOpenAllFeatures != null)
+                    if (expanded)
+                      Tooltip(
+                        message: 'All features (Ctrl+J)',
+                        child: OutlinedButton.icon(
+                          onPressed: onOpenAllFeatures,
+                          icon: const Icon(LucideIcons.layoutGrid, size: 16),
+                          label: const Text('Features'),
+                        ),
+                      )
+                    else
+                      IconButton(
+                        tooltip: 'All features (Ctrl+J)',
+                        icon: const Icon(LucideIcons.layoutGrid, size: 18),
+                        onPressed: onOpenAllFeatures,
+                      ),
                   SizedBox(
-                    width: size == ScreenSize.expanded ? 340 : 240,
+                    width: expanded ? 260 : 200,
                     child: GlobalSearchField(focusNode: searchFocus),
                   ),
                   const ThemeToggleButton(),

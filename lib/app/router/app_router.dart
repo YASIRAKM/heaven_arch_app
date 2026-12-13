@@ -17,6 +17,7 @@ import 'package:heavens_architecture/features/bills/presentation/bills_routes.da
 import 'package:heavens_architecture/features/business_settings/presentation/business_settings_routes.dart';
 import 'package:heavens_architecture/features/cashbook/presentation/cashbook_routes.dart';
 import 'package:heavens_architecture/features/clients/presentation/clients_routes.dart';
+import 'package:heavens_architecture/features/dashboard/presentation/dashboard_routes.dart';
 import 'package:heavens_architecture/features/equipment/presentation/equipment_routes.dart';
 import 'package:heavens_architecture/features/files/presentation/files_routes.dart';
 import 'package:heavens_architecture/features/fleet/presentation/fleet_routes.dart';
@@ -37,6 +38,7 @@ part 'app_router.g.dart';
 /// (pattern in `docs/features/foundation/f11-shell.md`).
 List<RouteBase> _routesFor(PrimaryDestination destination) =>
     switch (destination) {
+      PrimaryDestination.home => dashboardRoutes(),
       PrimaryDestination.clients => clientsRoutes(),
       PrimaryDestination.projects => projectsRoutes(),
       PrimaryDestination.operations => [

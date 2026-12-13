@@ -4,10 +4,10 @@ import 'package:heavens_architecture/core/config/app_config.dart';
 
 void main() {
   group('AppConfig.resolve', () {
-    test('dev defaults to the local API under /api/v1/', () {
+    test('dev defaults to the configured Render API under /api/v1/', () {
       final c = AppConfig.resolve(flavor: 'dev', apiBaseUrl: '');
       expect(c.flavor, AppFlavor.dev);
-      expect(c.apiBaseUrl, 'http://localhost:5020/api/v1/');
+      expect(c.apiBaseUrl, 'https://heaven-arch-backend.onrender.com/api/v1/');
     });
 
     test('accepts the Android emulator host', () {
@@ -91,7 +91,7 @@ void main() {
       for (final path in ['clients', '/clients']) {
         expect(
           RequestOptions(baseUrl: base, path: path).uri.toString(),
-          'http://localhost:5020/api/v1/clients',
+          'https://heaven-arch-backend.onrender.com/api/v1/clients',
           reason: path,
         );
       }
@@ -101,7 +101,7 @@ void main() {
   test('fromEnvironment works with no defines (dev default)', () {
     expect(
       AppConfig.fromEnvironment().apiBaseUrl,
-      'http://localhost:5020/api/v1/',
+      'https://heaven-arch-backend.onrender.com/api/v1/',
     );
   });
 }

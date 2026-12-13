@@ -18,13 +18,20 @@ import 'package:heavens_architecture/shared/widgets/module/form/record_field_spe
 import 'package:heavens_architecture/shared/widgets/module/form/record_form_dialog.dart';
 
 /// Opens the add form for [kind], or the correction form for [existing].
-Future<void> showAssetExpenseEditor(
+Future<AssetExpense?> showAssetExpenseEditor(
   BuildContext context, {
   required AssetExpenseKind kind,
   AssetExpense? existing,
-}) => showRecordFormDialog<void>(
+  String? initialProjectId,
+  String? initialProjectName,
+}) => showRecordFormDialog<AssetExpense>(
   context: context,
-  builder: (_) => AssetExpenseEditorDialog(kind: kind, existing: existing),
+  builder: (_) => AssetExpenseEditorDialog(
+    kind: kind,
+    existing: existing,
+    initialProjectId: initialProjectId,
+    initialProjectName: initialProjectName,
+  ),
 );
 
 /// Opens the void confirmation, which asks for the audited reason.
@@ -36,9 +43,9 @@ Future<void> showVoidAssetExpense(
   builder: (_) => VoidAssetExpenseDialog(record: record),
 );
 
-void _closeWith(BuildContext context, String message) {
+void _closeWith<T>(BuildContext context, String message, [T? result]) {
   final messenger = ScaffoldMessenger.maybeOf(context);
-  Navigator.of(context).pop();
+  Navigator.of(context).pop<T>(result);
   messenger?.showSnackBar(SnackBar(content: Text(message)));
 }
 
@@ -51,11 +58,15 @@ class AssetExpenseEditorDialog extends ConsumerWidget {
   const AssetExpenseEditorDialog({
     required this.kind,
     this.existing,
+    this.initialProjectId,
+    this.initialProjectName,
     super.key,
   });
 
   final AssetExpenseKind kind;
   final AssetExpense? existing;
+  final String? initialProjectId;
+  final String? initialProjectName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,6 +91,8 @@ class AssetExpenseEditorDialog extends ConsumerWidget {
       form: AssetExpenseForm(
         kind: kind,
         existing: existing,
+        initialProjectId: initialProjectId,
+        initialProjectName: initialProjectName,
         projects: loaded.projects,
         vehicles: loaded.vehicles,
         vendors: loaded.vendors,
@@ -99,7 +112,7 @@ class _EditorForm extends ConsumerWidget {
     final state = ref.watch(assetExpenseEditorControllerProvider);
     ref.listen(assetExpenseEditorControllerProvider, (previous, next) {
       if ((previous?.isLoading ?? false) && next.value != null) {
-        _closeWith(context, 'Record saved.');
+        _closeWith<AssetExpense>(context, 'Record saved.', next.value);
       }
     });
     final existing = form.existing;
@@ -150,7 +163,7 @@ class VoidAssetExpenseDialog extends ConsumerWidget {
     final state = ref.watch(voidAssetExpenseControllerProvider);
     ref.listen(voidAssetExpenseControllerProvider, (previous, next) {
       if ((previous?.isLoading ?? false) && (next.value ?? false)) {
-        _closeWith(context, 'Record voided.');
+        _closeWith<void>(context, 'Record voided.');
       }
     });
     return RecordFormDialog(

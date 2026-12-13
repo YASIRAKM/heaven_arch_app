@@ -22,7 +22,7 @@ class NotFoundPage extends StatelessWidget {
             message: 'Nothing in WorkLedger lives at $location.',
             action: FilledButton(
               onPressed: () => context.go(AppRoutes.home),
-              child: const Text('Go to projects'),
+              child: const Text('Go to dashboard'),
             ),
           ),
         ),

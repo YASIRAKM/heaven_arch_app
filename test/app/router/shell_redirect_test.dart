@@ -4,8 +4,13 @@ import 'package:heavens_architecture/app/router/shell_redirect.dart';
 import 'package:heavens_architecture/core/session/user_role.dart';
 
 void main() {
-  test('sends / to the project workspace, as the prototype', () {
-    expect(shellRedirect('/', null), AppRoutes.projectsWorkspace);
+  test('sends / to the dashboard home', () {
+    expect(shellRedirect('/', null), AppRoutes.dashboard);
+  });
+
+  test('stays on /dashboard for any member role', () {
+    expect(shellRedirect('/dashboard', UserRole.viewer), isNull);
+    expect(shellRedirect('/dashboard', null), isNull);
   });
 
   test('sends /operations to People and /money to Bills', () {

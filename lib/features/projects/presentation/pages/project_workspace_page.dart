@@ -16,6 +16,7 @@ import 'package:heavens_architecture/features/projects/presentation/pages/projec
 import 'package:heavens_architecture/features/projects/presentation/pages/project_workspace_dialogs.dart';
 import 'package:heavens_architecture/features/projects/presentation/providers/project_permissions.dart';
 import 'package:heavens_architecture/features/projects/presentation/providers/projects_queries.dart';
+import 'package:heavens_architecture/features/projects/presentation/providers/workspace_action_launcher.dart';
 import 'package:heavens_architecture/features/projects/presentation/widgets/ledger_tab_view.dart';
 import 'package:heavens_architecture/features/projects/presentation/widgets/overview_tab_view.dart';
 import 'package:heavens_architecture/features/projects/presentation/widgets/plans_tab_view.dart';
@@ -198,10 +199,92 @@ class _ProjectWorkspacePageState extends ConsumerState<ProjectWorkspacePage> {
     );
   }
 
+  void _addQuotation(ProjectDetail detail) {
+    final launcher = ref.read(workspaceActionLauncherProvider);
+    if (launcher == null) {
+      _handoff(AppRoutes.quotationsName, query: _projectQuery);
+      return;
+    }
+    unawaited(
+      launcher.addQuotation(context, ref, detail: detail, onSaved: _refresh),
+    );
+  }
+
+  void _addCredit(ProjectDetail detail) {
+    final launcher = ref.read(workspaceActionLauncherProvider);
+    if (launcher == null) {
+      _handoff(
+        AppRoutes.advancesName,
+        query: {
+          ..._projectQuery,
+          ProjectHandoffQuery.flow: ProjectHandoffQuery.clientFlow,
+          ProjectHandoffQuery.action: ProjectHandoffQuery.recordAction,
+        },
+      );
+      return;
+    }
+    unawaited(
+      launcher.addCredit(context, ref, detail: detail, onSaved: _refresh),
+    );
+  }
+
+  void _addBill(ProjectDetail detail) {
+    final launcher = ref.read(workspaceActionLauncherProvider);
+    if (launcher == null) {
+      _handoff(AppRoutes.materialsName, query: _projectQuery);
+      return;
+    }
+    unawaited(
+      launcher.addBill(context, ref, detail: detail, onSaved: _refresh),
+    );
+  }
+
+  void _addSettlement(ProjectDetail detail) {
+    final launcher = ref.read(workspaceActionLauncherProvider);
+    if (launcher == null) {
+      _handoff(AppRoutes.settlementName, query: _projectQuery);
+      return;
+    }
+    unawaited(
+      launcher.addSettlement(context, ref, detail: detail, onSaved: _refresh),
+    );
+  }
+
+  Future<void> _addDebit(
+    ProjectDetail detail,
+    ProjectPermissions permissions,
+  ) async {
+    final kind = await showAddProjectDebitDialog(
+      context,
+      projectName: detail.project.name,
+      canManage: permissions.canManage,
+    );
+    if (kind == null || !mounted) return;
+    switch (kind) {
+      case ProjectDebitKind.materialBill:
+        _addBill(detail);
+      case ProjectDebitKind.siteExpense:
+        final launcher = ref.read(workspaceActionLauncherProvider);
+        if (launcher == null) {
+          _handoff(AppRoutes.equipmentName, query: _projectQuery);
+        } else {
+          await launcher.addSiteExpense(
+            context,
+            ref,
+            detail: detail,
+            onSaved: _refresh,
+          );
+        }
+      case ProjectDebitKind.payroll:
+        _handoff(AppRoutes.payrollName);
+    }
+  }
+
   Widget _workspace(ProjectDetail detail, ProjectPermissions permissions) {
     final project = detail.project;
     final closed = project.isClosed;
     final canWrite = permissions.canManage && !closed;
+    final canAddDebit = !closed && (canWrite || permissions.canDraftBills);
     final back = ReturnContext.fromUri(widget.uri);
     String? manageReason() => permissions.canManage ? null : _manageReason;
     return ProjectWorkspaceView(
@@ -219,23 +302,13 @@ class _ProjectWorkspacePageState extends ConsumerState<ProjectWorkspacePage> {
         // Owner, Admin, Supervisor); Viewers may not.
         onAddBill: closed || !permissions.canDraftBills
             ? null
-            : () => _handoff(AppRoutes.materialsName, query: _projectQuery),
-        onAddQuotation: canWrite
-            ? () => _handoff(AppRoutes.quotationsName, query: _projectQuery)
+            : () => _addBill(detail),
+        onAddQuotation: canWrite ? () => _addQuotation(detail) : null,
+        onAddCredit: canWrite ? () => _addCredit(detail) : null,
+        onAddDebit: canAddDebit
+            ? () => unawaited(_addDebit(detail, permissions))
             : null,
-        onAddCredit: canWrite
-            ? () => _handoff(
-                AppRoutes.advancesName,
-                query: {
-                  ..._projectQuery,
-                  ProjectHandoffQuery.flow: ProjectHandoffQuery.clientFlow,
-                  ProjectHandoffQuery.action: ProjectHandoffQuery.recordAction,
-                },
-              )
-            : null,
-        onAddSettlement: canWrite
-            ? () => _handoff(AppRoutes.settlementName, query: _projectQuery)
-            : null,
+        onAddSettlement: canWrite ? () => _addSettlement(detail) : null,
         onEdit: canWrite ? () => unawaited(_edit(detail)) : null,
         onReopen: closed && permissions.canReopen
             ? () => unawaited(_reopen(detail))
@@ -340,9 +413,7 @@ class _ProjectWorkspacePageState extends ConsumerState<ProjectWorkspacePage> {
             AppRoutes.quotationDetailName,
             pathParameters: {RouteParams.quotationId: q.id},
           ),
-          onAdd: canWrite
-              ? () => _handoff(AppRoutes.quotationsName, query: _projectQuery)
-              : null,
+          onAdd: canWrite ? () => _addQuotation(detail) : null,
           addDisabledReason: writeReason,
         );
       case WorkspaceTab.bills:
@@ -360,7 +431,7 @@ class _ProjectWorkspacePageState extends ConsumerState<ProjectWorkspacePage> {
           ),
           onAdd: detail.project.isClosed || !permissions.canDraftBills
               ? null
-              : () => _handoff(AppRoutes.materialsName, query: _projectQuery),
+              : () => _addBill(detail),
           addDisabledReason: detail.project.isClosed
               ? _closedReason
               : 'Only owners, administrators and site supervisors can add '
@@ -421,9 +492,7 @@ class _ProjectWorkspacePageState extends ConsumerState<ProjectWorkspacePage> {
               pathParameters: {RouteParams.settlementId: id},
             );
           },
-          onStart: canWrite
-              ? () => _handoff(AppRoutes.settlementName, query: _projectQuery)
-              : null,
+          onStart: canWrite ? () => _addSettlement(detail) : null,
           startDisabledReason: writeReason,
         );
     }

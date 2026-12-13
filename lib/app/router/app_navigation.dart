@@ -3,10 +3,10 @@ import 'package:heavens_architecture/app/router/routes.dart';
 import 'package:heavens_architecture/core/session/user_role.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The four top-level destinations, in the prototype's order
-/// (`src/app/navigation.ts` `primaryNavigation`). The index is the
-/// `StatefulShellBranch` index.
+/// Top-level shell destinations. The index matches the `StatefulShellBranch`
+/// index in `app_router.dart`.
 enum PrimaryDestination {
+  home('Home', LucideIcons.layoutDashboard, AppRoutes.dashboard),
   clients('Clients', LucideIcons.users, AppRoutes.clients),
   projects('Projects', LucideIcons.folderKanban, AppRoutes.projects),
   operations('Operations', LucideIcons.building2, AppRoutes.people),
@@ -21,10 +21,12 @@ enum PrimaryDestination {
   /// Where the destination opens first.
   final String path;
 
-  /// Heading above the nested module list, as the prototype's sidebar.
-  String get modulesHeading => this == PrimaryDestination.projects
-      ? 'PROJECT VIEWS'
-      : '${label.toUpperCase()} MODULES';
+  /// Heading above the nested module list.
+  String get modulesHeading => switch (this) {
+    PrimaryDestination.projects => 'PROJECT VIEWS',
+    PrimaryDestination.home => 'HOME',
+    _ => '${label.toUpperCase()} MODULES',
+  };
 }
 
 const Set<UserRole> _anyMember = {
@@ -44,10 +46,16 @@ const Set<UserRole> _manageOperations = {
   UserRole.administrator,
 };
 
-/// The 15 WorkLedger modules. [readers] are the roles that can call at least
-/// one GET backing the module, from the `Access` column of the API's
-/// `endpoints.md` (table in `docs/features/foundation/f11-shell.md`).
+/// All WorkLedger modules (plus Dashboard Home). [readers] are the roles that
+/// can call at least one GET backing the module, from the `Access` column of
+/// the API's `endpoints.md`.
 enum AppModule {
+  dashboard(
+    PrimaryDestination.home,
+    'Dashboard',
+    AppRoutes.dashboard,
+    _anyMember,
+  ),
   clients(PrimaryDestination.clients, 'Clients', AppRoutes.clients, _anyMember),
   projects(
     PrimaryDestination.projects,
@@ -157,13 +165,14 @@ enum AppModule {
   }
 }
 
-/// One entry in a destination's nested module navigation.
-final class ModuleNavItem {
-  const ModuleNavItem({
+/// Shared UI entry used by the unified Web sidebar, top-bar feature switcher,
+/// and Dashboard quick launcher.
+final class NavFeatureItem {
+  const NavFeatureItem({
     required this.label,
     required this.path,
     required this.icon,
-    required this.module,
+    this.description = '',
     this.exact = false,
     this.alsoActiveWhen,
   });
@@ -171,9 +180,7 @@ final class ModuleNavItem {
   final String label;
   final String path;
   final IconData icon;
-  final AppModule module;
-
-  /// Active only on [path] itself, not on paths below it.
+  final String description;
   final bool exact;
   final RegExp? alsoActiveWhen;
 
@@ -183,22 +190,79 @@ final class ModuleNavItem {
       (alsoActiveWhen?.hasMatch(location) ?? false);
 }
 
+/// A titled group of navigable features visible to the current role.
+final class NavSectionGroup {
+  const NavSectionGroup({
+    required this.heading,
+    required this.items,
+  });
+
+  final String heading;
+  final List<NavFeatureItem> items;
+}
+
+/// One entry in a destination's nested module navigation.
+final class ModuleNavItem {
+  const ModuleNavItem({
+    required this.label,
+    required this.path,
+    required this.icon,
+    required this.module,
+    this.description = '',
+    this.exact = false,
+    this.alsoActiveWhen,
+  });
+
+  final String label;
+  final String path;
+  final IconData icon;
+  final AppModule module;
+  final String description;
+
+  /// Active only on [path] itself, not on paths below it.
+  final bool exact;
+  final RegExp? alsoActiveWhen;
+
+  bool isActiveAt(String location) =>
+      location == path ||
+      (!exact && location.startsWith('$path/')) ||
+      (alsoActiveWhen?.hasMatch(location) ?? false);
+
+  NavFeatureItem toFeatureItem() => NavFeatureItem(
+    label: label,
+    path: path,
+    icon: icon,
+    description: description,
+    exact: exact,
+    alsoActiveWhen: alsoActiveWhen,
+  );
+}
+
 final _projectWorkspace = RegExp(r'^/projects/[^/]+/workspace(/|$)');
 
-/// Nested navigation and titles, ported from `src/app/navigation.ts`.
+/// Nested navigation and titles across WorkLedger.
 abstract final class AppNavigation {
   static final List<ModuleNavItem> items = [
+    const ModuleNavItem(
+      label: 'Dashboard',
+      path: AppRoutes.dashboard,
+      icon: LucideIcons.layoutDashboard,
+      module: AppModule.dashboard,
+      description: 'Overview & quick actions',
+    ),
     const ModuleNavItem(
       label: 'Directory',
       path: AppRoutes.clients,
       icon: LucideIcons.users,
       module: AppModule.clients,
+      description: 'Clients & accounts',
     ),
     const ModuleNavItem(
       label: 'Projects',
       path: AppRoutes.projects,
       icon: LucideIcons.folderKanban,
       module: AppModule.projects,
+      description: 'Active & planned sites',
       exact: true,
     ),
     ModuleNavItem(
@@ -206,6 +270,7 @@ abstract final class AppNavigation {
       path: AppRoutes.projectsWorkspace,
       icon: LucideIcons.building2,
       module: AppModule.projects,
+      description: 'Tabs, bills & ledger',
       alsoActiveWhen: _projectWorkspace,
     ),
     const ModuleNavItem(
@@ -213,78 +278,106 @@ abstract final class AppNavigation {
       path: AppRoutes.people,
       icon: LucideIcons.hardHat,
       module: AppModule.people,
+      description: 'Employees & trades',
     ),
     const ModuleNavItem(
       label: 'Attendance',
       path: AppRoutes.attendance,
       icon: LucideIcons.calendarDays,
       module: AppModule.attendance,
+      description: 'Daily work logs',
     ),
     const ModuleNavItem(
       label: 'Materials & bills',
       path: AppRoutes.materials,
       icon: LucideIcons.package,
       module: AppModule.materials,
+      description: 'Captures & deliveries',
     ),
     const ModuleNavItem(
       label: 'Fleet & vehicles',
       path: AppRoutes.fleet,
       icon: LucideIcons.truck,
       module: AppModule.fleet,
+      description: 'Vehicles, trips & fuel',
     ),
     const ModuleNavItem(
       label: 'Equipment & overheads',
       path: AppRoutes.equipment,
       icon: LucideIcons.wrench,
       module: AppModule.equipment,
+      description: 'Assets & site costs',
     ),
     const ModuleNavItem(
       label: 'Quotations',
       path: AppRoutes.quotations,
       icon: LucideIcons.fileText,
       module: AppModule.quotations,
+      description: 'BOQ & variations',
     ),
     const ModuleNavItem(
       label: 'Bills review',
       path: AppRoutes.bills,
       icon: LucideIcons.receipt,
       module: AppModule.bills,
+      description: 'Review & post bills',
     ),
     const ModuleNavItem(
       label: 'Advances',
       path: AppRoutes.advances,
       icon: LucideIcons.banknote,
       module: AppModule.advances,
+      description: 'Client & staff advances',
     ),
     const ModuleNavItem(
       label: 'Vendors',
       path: AppRoutes.vendors,
       icon: LucideIcons.store,
       module: AppModule.vendors,
+      description: 'Suppliers & balances',
     ),
     const ModuleNavItem(
       label: 'Payroll',
       path: AppRoutes.payroll,
       icon: LucideIcons.users,
       module: AppModule.payroll,
+      description: 'Weekly wage runs',
     ),
     const ModuleNavItem(
       label: 'Cashbook',
       path: AppRoutes.cashbook,
       icon: LucideIcons.bookOpen,
       module: AppModule.cashbook,
+      description: 'Accounts & daybook',
     ),
     const ModuleNavItem(
       label: 'Reports',
       path: AppRoutes.reports,
       icon: LucideIcons.chartNoAxesCombined,
       module: AppModule.reports,
+      description: 'Statements & exports',
     ),
     const ModuleNavItem(
       label: 'Settlement',
       path: AppRoutes.settlement,
       icon: LucideIcons.clipboardCheck,
       module: AppModule.settlement,
+      description: 'Final closeout & handoff',
+    ),
+  ];
+
+  static const List<NavFeatureItem> _adminItems = [
+    NavFeatureItem(
+      label: 'Business settings',
+      path: AppRoutes.businessSettings,
+      icon: LucideIcons.settings2,
+      description: 'Company profile & rules',
+    ),
+    NavFeatureItem(
+      label: 'Audit log',
+      path: AppRoutes.auditLog,
+      icon: LucideIcons.history,
+      description: 'Recorded system events',
     ),
   ];
 
@@ -299,6 +392,40 @@ abstract final class AppNavigation {
         item,
   ];
 
+  /// Administration entries visible to [role] (Owner & Administrator only).
+  static List<NavFeatureItem> adminItemsFor(UserRole? role) =>
+      _manageOperations.contains(role ?? UserRole.unknown)
+      ? _adminItems
+      : const [];
+
+  /// Grouped sections across the whole app for unified Web sidebar, top-bar
+  /// feature launcher, and Dashboard quick-access grid.
+  static List<NavSectionGroup> allSectionsFor(
+    UserRole? role, {
+    bool includeHome = true,
+    bool includeAdmin = true,
+  }) {
+    final groups = <NavSectionGroup>[];
+    for (final destination in PrimaryDestination.values) {
+      if (!includeHome && destination == PrimaryDestination.home) continue;
+      final visible = itemsFor(destination, role);
+      if (visible.isEmpty) continue;
+      groups.add(
+        NavSectionGroup(
+          heading: destination.modulesHeading,
+          items: [for (final item in visible) item.toFeatureItem()],
+        ),
+      );
+    }
+    if (includeAdmin) {
+      final admin = adminItemsFor(role);
+      if (admin.isNotEmpty) {
+        groups.add(NavSectionGroup(heading: 'ADMINISTRATION', items: admin));
+      }
+    }
+    return groups;
+  }
+
   /// Where [destination] opens for [role]: its first visible module.
   static String defaultLocation(
     PrimaryDestination destination,
@@ -310,6 +437,10 @@ abstract final class AppNavigation {
 
   /// The top bar title for [location], as the prototype's `getModuleTitle`.
   static String titleFor(String location) {
+    if (location == AppRoutes.dashboard ||
+        location.startsWith('${AppRoutes.dashboard}/')) {
+      return 'Dashboard';
+    }
     if (location.startsWith('${AppRoutes.clients}/')) return 'Client profile';
     if (location == AppRoutes.projectsWorkspace ||
         location.startsWith('${AppRoutes.projectsWorkspace}/') ||

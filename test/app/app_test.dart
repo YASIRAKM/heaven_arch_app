@@ -8,6 +8,7 @@ import 'package:heavens_architecture/app/di/feature_bindings.dart';
 import 'package:heavens_architecture/app/router/app_router.dart';
 import 'package:heavens_architecture/app/router/not_found_page.dart';
 import 'package:heavens_architecture/app/router/routes.dart';
+import 'package:heavens_architecture/app/router/shell/all_features_dialog.dart';
 import 'package:heavens_architecture/app/router/shell/global_search_field.dart';
 import 'package:heavens_architecture/app/router/shell/module_navigation.dart';
 import 'package:heavens_architecture/app/theme/theme_mode_controller.dart';
@@ -36,6 +37,7 @@ import 'package:heavens_architecture/features/business_settings/presentation/pag
 import 'package:heavens_architecture/features/cashbook/presentation/pages/cashbook_page.dart';
 import 'package:heavens_architecture/features/clients/presentation/pages/client_profile_page.dart';
 import 'package:heavens_architecture/features/clients/presentation/pages/clients_page.dart';
+import 'package:heavens_architecture/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:heavens_architecture/features/equipment/presentation/pages/equipment_page.dart';
 import 'package:heavens_architecture/features/equipment/presentation/pages/expense_detail_page.dart';
 import 'package:heavens_architecture/features/files/presentation/pages/file_viewer_page.dart';
@@ -135,6 +137,7 @@ String _path(ProviderContainer container) => container
 /// Every path the 15 module route files must serve, with sample ids, and
 /// the page each one must build. No placeholder page may remain.
 const _modulePaths = <String, Type>{
+  '/dashboard': DashboardPage,
   '/clients': ClientsPage,
   '/clients/c-1': ClientProfilePage,
   '/projects': ProjectsListPage,
@@ -234,13 +237,10 @@ final class _OfflineApiClient implements ApiClient {
 
 void main() {
   group('routing', () {
-    testWidgets('opens on the project workspace', (tester) async {
+    testWidgets('opens on the dashboard home', (tester) async {
       final container = await _pumpApp(tester);
-      expect(_path(container), AppRoutes.projectsWorkspace);
-      final picker = tester.widget<ProjectsListPage>(
-        find.byType(ProjectsListPage),
-      );
-      expect(picker.pickerMode, isTrue);
+      expect(_path(container), AppRoutes.dashboard);
+      expect(find.byType(DashboardPage), findsOneWidget);
     });
 
     for (final MapEntry(key: path, value: page) in _modulePaths.entries) {
@@ -284,9 +284,9 @@ void main() {
       final container = await _pumpApp(tester, location: '/nowhere');
       expect(find.byType(NotFoundPage), findsOneWidget);
 
-      await tester.tap(find.text('Go to projects'));
+      await tester.tap(find.text('Go to dashboard'));
       await tester.pumpAndSettle();
-      expect(_path(container), AppRoutes.projectsWorkspace);
+      expect(_path(container), AppRoutes.dashboard);
     });
 
     testWidgets('redirects a viewer away from payroll', (tester) async {
@@ -368,15 +368,53 @@ void main() {
   });
 
   group('responsive shell', () {
-    testWidgets('uses a bottom bar and module chips on compact screens', (
-      tester,
-    ) async {
-      await _pumpApp(tester, size: _compact, location: AppRoutes.bills);
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
-      expect(find.byType(ModuleNavStrip), findsOneWidget);
-      expect(find.byType(ModuleNavList), findsNothing);
-    });
+    testWidgets(
+      'uses a bottom bar, Back button on modules, and All features FAB on compact screens',
+      (
+        tester,
+      ) async {
+        final container = await _pumpApp(
+          tester,
+          size: _compact,
+          location: '/money/bills/b-1',
+        );
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+        expect(find.byType(ModuleNavStrip), findsOneWidget);
+        expect(find.byType(ModuleNavList), findsNothing);
+        expect(find.byType(FloatingActionButton), findsOneWidget);
+        expect(find.byType(BackButton), findsOneWidget);
+
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(_path(container), AppRoutes.bills);
+
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(_path(container), AppRoutes.dashboard);
+        expect(find.byType(BackButton), findsNothing);
+
+        await tester.tap(find.byTooltip('All features'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AllFeaturesDialog), findsOneWidget);
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(AllFeaturesDialog),
+            matching: find.byType(TextField),
+          ),
+          'Cashbook',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AllFeaturesDialog),
+            matching: find.widgetWithText(InkWell, 'Cashbook'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(_path(container), AppRoutes.cashbook);
+      },
+    );
 
     testWidgets('uses a collapsed rail and module chips on medium screens', (
       tester,
@@ -388,22 +426,33 @@ void main() {
       expect(find.byType(ModuleNavStrip), findsOneWidget);
     });
 
-    testWidgets('uses an extended rail with the module list on expanded', (
-      tester,
-    ) async {
-      await _pumpApp(tester, location: AppRoutes.bills);
-      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.extended, isTrue);
-      expect(find.byType(ModuleNavList), findsOneWidget);
-      expect(find.text('MONEY MODULES'), findsOneWidget);
-      expect(find.byType(ModuleNavStrip), findsNothing);
-    });
+    testWidgets(
+      'uses an extended rail with all visible module groups on expanded',
+      (
+        tester,
+      ) async {
+        await _pumpApp(tester, location: AppRoutes.bills);
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.extended, isTrue);
+        expect(find.byType(ModuleNavList), findsOneWidget);
+        expect(find.text('MONEY MODULES'), findsOneWidget);
+        expect(find.text('OPERATIONS MODULES'), findsOneWidget);
+        expect(find.text('ADMINISTRATION'), findsOneWidget);
+        expect(find.byType(ModuleNavStrip), findsNothing);
+      },
+    );
 
-    testWidgets('has no module navigation for single-module Clients', (
+    testWidgets('keeps unified module directory visible even on Clients', (
       tester,
     ) async {
-      await _pumpApp(tester, location: AppRoutes.clients);
-      expect(find.byType(ModuleNavList), findsNothing);
+      final container = await _pumpApp(tester, location: AppRoutes.clients);
+      expect(find.byType(ModuleNavList), findsOneWidget);
+      final cashbookTile = find.widgetWithText(ListTile, 'Cashbook');
+      await tester.ensureVisible(cashbookTile);
+      await tester.pumpAndSettle();
+      await tester.tap(cashbookTile);
+      await tester.pumpAndSettle();
+      expect(_path(container), AppRoutes.cashbook);
     });
 
     testWidgets('shows the breadcrumb for the current module', (tester) async {
@@ -486,7 +535,10 @@ void main() {
 
     testWidgets('a module in the rail list navigates', (tester) async {
       final container = await _pumpApp(tester, location: AppRoutes.bills);
-      await tester.tap(find.widgetWithText(ListTile, 'Cashbook'));
+      final tile = find.widgetWithText(ListTile, 'Cashbook');
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
       await tester.pumpAndSettle();
       expect(_path(container), AppRoutes.cashbook);
     });
@@ -556,13 +608,41 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(themeModeControllerProvider), ThemeMode.light);
     });
+
+    testWidgets('Ctrl+J opens All features dialog and navigates', (
+      tester,
+    ) async {
+      final container = await _pumpApp(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyJ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AllFeaturesDialog), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AllFeaturesDialog),
+          matching: find.byType(TextField),
+        ),
+        'Vendors',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AllFeaturesDialog),
+          matching: find.widgetWithText(InkWell, 'Vendors'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_path(container), AppRoutes.vendors);
+    });
   });
 
-  test('every module route path is under one of the four destinations', () {
-    expect(_modulePaths, hasLength(30));
+  test('every module route path is under one of the destinations', () {
+    expect(_modulePaths, hasLength(31));
     for (final path in _modulePaths.keys) {
       expect(
-        ['/clients', '/projects', '/operations/', '/money/'].any(
+        ['/dashboard', '/clients', '/projects', '/operations/', '/money/'].any(
           path.startsWith,
         ),
         isTrue,

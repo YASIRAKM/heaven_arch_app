@@ -9,17 +9,21 @@ List<String> _labels(PrimaryDestination d, UserRole? role) => [
 
 void main() {
   group('PrimaryDestination', () {
-    test('has exactly the four destinations in prototype order', () {
+    test('has Home plus the four destinations in order', () {
       expect(
         PrimaryDestination.values.map((d) => d.label),
-        ['Clients', 'Projects', 'Operations', 'Money'],
+        ['Home', 'Clients', 'Projects', 'Operations', 'Money'],
       );
     });
 
-    test('opens Operations on People and Money on Bills', () {
-      expect(PrimaryDestination.operations.path, AppRoutes.people);
-      expect(PrimaryDestination.money.path, AppRoutes.bills);
-    });
+    test(
+      'opens Home on Dashboard, Operations on People and Money on Bills',
+      () {
+        expect(PrimaryDestination.home.path, AppRoutes.dashboard);
+        expect(PrimaryDestination.operations.path, AppRoutes.people);
+        expect(PrimaryDestination.money.path, AppRoutes.bills);
+      },
+    );
   });
 
   group('AppNavigation.itemsFor', () {
@@ -109,6 +113,7 @@ void main() {
 
   group('AppNavigation.titleFor', () {
     test('matches the prototype titles', () {
+      expect(AppNavigation.titleFor('/dashboard'), 'Dashboard');
       expect(AppNavigation.titleFor('/clients'), 'Clients');
       expect(AppNavigation.titleFor('/clients/c-1'), 'Client profile');
       expect(AppNavigation.titleFor('/projects'), 'Projects');
@@ -156,9 +161,25 @@ void main() {
 
   group('AppModule.forPath', () {
     test('finds the owning module or none', () {
+      expect(AppModule.forPath('/dashboard'), AppModule.dashboard);
       expect(AppModule.forPath('/operations/fleet/v-1'), AppModule.fleet);
       expect(AppModule.forPath('/projects/p-1/workspace'), AppModule.projects);
       expect(AppModule.forPath('/operations'), isNull);
+    });
+  });
+
+  group('AppNavigation.allSectionsFor', () {
+    test('includes Administration for Owner and hides it for Viewer', () {
+      final ownerSections = AppNavigation.allSectionsFor(UserRole.owner);
+      expect(
+        ownerSections.map((s) => s.heading),
+        contains('ADMINISTRATION'),
+      );
+      final viewerSections = AppNavigation.allSectionsFor(UserRole.viewer);
+      expect(
+        viewerSections.map((s) => s.heading),
+        isNot(contains('ADMINISTRATION')),
+      );
     });
   });
 }

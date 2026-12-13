@@ -19,6 +19,7 @@ final class ProjectWorkspaceActions {
     this.onAddBill,
     this.onAddQuotation,
     this.onAddCredit,
+    this.onAddDebit,
     this.onAddSettlement,
     this.onEdit,
     this.onReopen,
@@ -34,6 +35,7 @@ final class ProjectWorkspaceActions {
   final VoidCallback? onAddBill;
   final VoidCallback? onAddQuotation;
   final VoidCallback? onAddCredit;
+  final VoidCallback? onAddDebit;
   final VoidCallback? onAddSettlement;
   final VoidCallback? onEdit;
 
@@ -151,12 +153,15 @@ class ProjectWorkspaceView extends StatelessWidget {
           onPressed: a.onAddCredit,
           disabledReason: a.onAddCredit == null ? _reason : null,
         ),
-        const ModuleAction(
+        ModuleAction(
           label: 'Add project debit',
           icon: LucideIcons.plus,
-          onPressed: null,
-          disabledReason:
-              'Debits come from posted bills, payroll and site expenses.',
+          onPressed: a.onAddDebit,
+          disabledReason: a.onAddDebit == null
+              ? (a.closedReason ??
+                    'Only owners, administrators and site supervisors can add '
+                        'project debits.')
+              : null,
         ),
         ModuleAction(
           label: 'Add material bill',

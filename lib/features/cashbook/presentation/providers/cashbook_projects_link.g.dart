@@ -113,4 +113,4 @@ final class CashbookProjectOptionsProvider
 }
 
 String _$cashbookProjectOptionsHash() =>
-    r'7b075f392f2e459f5fd060b434f40a82c9452a1a';
+    r'f1052445f12da9eebcc7bc4964375eed3087814a';

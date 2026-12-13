@@ -83,11 +83,34 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: colors.accentSoft,
+        indicatorColor: colors.surfaceSelected,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? colors.accentInk : colors.textSecondary,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return text.labelMedium?.copyWith(
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? colors.accentInk : colors.textSecondary,
+          );
+        }),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: colors.surface,
-        indicatorColor: colors.accentSoft,
+        indicatorColor: colors.surfaceSelected,
+        selectedIconTheme: IconThemeData(color: colors.accentInk),
+        unselectedIconTheme: IconThemeData(color: colors.textSecondary),
+        selectedLabelTextStyle: text.labelLarge?.copyWith(
+          color: colors.accentInk,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle: text.labelLarge?.copyWith(
+          color: colors.textPrimary,
+          fontWeight: FontWeight.w500,
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -106,6 +129,8 @@ abstract final class AppTheme {
         onPrimaryContainer: colors.accentInk,
         secondary: colors.accent,
         onSecondary: colors.onAccent,
+        secondaryContainer: colors.surfaceSelected,
+        onSecondaryContainer: colors.accentInk,
         error: colors.danger,
         onError: colors.onDanger,
         errorContainer: colors.dangerSoft,

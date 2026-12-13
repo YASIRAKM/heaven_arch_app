@@ -94,12 +94,18 @@ void main() {
       expect(action.dy, greaterThan(title.dy));
     });
 
-    testWidgets('puts actions beside the title on expanded', (tester) async {
+    testWidgets('puts actions flush on the right edge on expanded', (
+      tester,
+    ) async {
       await setWidth(tester, 1280);
       await tester.pumpApp(header());
       final title = tester.getTopRight(find.text('Bills review'));
       final action = tester.getTopLeft(find.text('Add bill'));
+      final actionRight = tester.getTopRight(
+        find.widgetWithText(FilledButton, 'Add bill'),
+      );
       expect(action.dy, lessThan(title.dy + 60));
+      expect(actionRight.dx, 1280);
     });
   });
 

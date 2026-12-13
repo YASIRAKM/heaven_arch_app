@@ -21,6 +21,7 @@ class AdaptiveScaffold extends StatelessWidget {
     required this.selectedIndex,
     required this.onDestinationSelected,
     required this.body,
+    this.floatingActionButton,
     this.railLeading,
     this.railTrailing,
     super.key,
@@ -30,6 +31,9 @@ class AdaptiveScaffold extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
   final Widget body;
+
+  /// Optional floating action button shown on compact (mobile) screens.
+  final Widget? floatingActionButton;
 
   /// Shown above the rail's destinations (medium and expanded only).
   final Widget? railLeading;
@@ -44,6 +48,7 @@ class AdaptiveScaffold extends StatelessWidget {
     if (size == ScreenSize.compact) {
       return Scaffold(
         body: body,
+        floatingActionButton: floatingActionButton,
         bottomNavigationBar: NavigationBar(
           selectedIndex: selectedIndex,
           onDestinationSelected: onDestinationSelected,

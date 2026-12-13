@@ -66,7 +66,9 @@ class ProfileSummaryCard extends StatelessWidget {
         if (status != null && !compact) status,
       ],
     );
-    final buttons = Wrap(
+    Wrap buildButtons(WrapAlignment alignment) => Wrap(
+      alignment: alignment,
+      runAlignment: alignment,
       spacing: 7,
       runSpacing: 7,
       children: [
@@ -80,23 +82,36 @@ class ProfileSummaryCard extends StatelessWidget {
         border: Border.all(color: scheme.outlineVariant),
         borderRadius: BorderRadius.circular(AppLayout.radiusCard + 1),
       ),
-      child: compact || actions.isEmpty
-          ? Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scaledBreak = MediaQuery.textScalerOf(context).scale(420);
+          if (compact ||
+              constraints.maxWidth < scaledBreak ||
+              actions.isEmpty) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
                 identity,
                 if (status != null && compact) status,
-                if (actions.isNotEmpty) buttons,
+                if (actions.isNotEmpty) buildButtons(WrapAlignment.start),
               ],
-            )
-          : Row(
-              spacing: 14,
-              children: [
-                Expanded(child: identity),
-                Flexible(child: buttons),
-              ],
-            ),
+            );
+          }
+          return Row(
+            spacing: 14,
+            children: [
+              Expanded(child: identity),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.5,
+                ),
+                child: buildButtons(WrapAlignment.end),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

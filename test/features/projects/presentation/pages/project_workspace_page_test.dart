@@ -18,6 +18,7 @@ import 'package:heavens_architecture/features/projects/domain/entities/project_r
 import 'package:heavens_architecture/features/projects/presentation/pages/project_workspace_page.dart';
 import 'package:heavens_architecture/features/projects/presentation/projects_routes.dart';
 import 'package:heavens_architecture/features/projects/presentation/providers/projects_providers.dart';
+import 'package:heavens_architecture/features/projects/presentation/providers/workspace_action_launcher.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../fixtures/projects_fixtures.dart';
@@ -78,6 +79,7 @@ void main() {
     String tab = '',
     UserRole? role = UserRole.owner,
     Size size = const Size(1280, 900),
+    WorkspaceActionLauncher? launcher,
   }) => pumpProjectsRoutes(
     tester,
     location: '/projects/$projectId/workspace$tab',
@@ -86,6 +88,10 @@ void main() {
     access: access,
     role: role,
     size: size,
+    overrides: [
+      if (launcher != null)
+        workspaceActionLauncherProvider.overrideWithValue(launcher),
+    ],
   );
 
   for (final size in const [Size(400, 900), Size(1280, 900)]) {
@@ -266,4 +272,103 @@ void main() {
       '/projects/$projectId/workspace',
     );
   });
+
+  testWidgets(
+    'workspace launcher runs quotation, credit, bill, settlement and debit directly in workspace',
+    (tester) async {
+      final calls = <String>[];
+      final fakeLauncher = _FakeWorkspaceActionLauncher(calls);
+      final router = await pump(tester, launcher: fakeLauncher);
+
+      for (final pair in const [
+        ('Add quotation', 'quotation'),
+        ('Add project credit', 'credit'),
+        ('Add material bill', 'bill'),
+        ('Add settlement', 'settlement'),
+      ]) {
+        await tester.tap(find.text(pair.$1).first);
+        await tester.pumpAndSettle();
+        expect(calls.last, pair.$2);
+        expect(
+          Uri.parse(locationOf(router)).path,
+          '/projects/$projectId/workspace',
+        );
+      }
+
+      await tester.tap(find.text('Add project debit').first);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Choose how to record a debit for Greenfield Residence'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Site expense'));
+      await tester.pumpAndSettle();
+      expect(calls.last, 'siteExpense');
+      expect(
+        Uri.parse(locationOf(router)).path,
+        '/projects/$projectId/workspace',
+      );
+    },
+  );
+}
+
+final class _FakeWorkspaceActionLauncher implements WorkspaceActionLauncher {
+  const _FakeWorkspaceActionLauncher(this.calls);
+
+  final List<String> calls;
+
+  @override
+  Future<void> addBill(
+    BuildContext context,
+    WidgetRef ref, {
+    required ProjectDetail detail,
+    required VoidCallback onSaved,
+  }) async {
+    calls.add('bill');
+    onSaved();
+  }
+
+  @override
+  Future<void> addCredit(
+    BuildContext context,
+    WidgetRef ref, {
+    required ProjectDetail detail,
+    required VoidCallback onSaved,
+  }) async {
+    calls.add('credit');
+    onSaved();
+  }
+
+  @override
+  Future<void> addQuotation(
+    BuildContext context,
+    WidgetRef ref, {
+    required ProjectDetail detail,
+    required VoidCallback onSaved,
+  }) async {
+    calls.add('quotation');
+    onSaved();
+  }
+
+  @override
+  Future<void> addSettlement(
+    BuildContext context,
+    WidgetRef ref, {
+    required ProjectDetail detail,
+    required VoidCallback onSaved,
+  }) async {
+    calls.add('settlement');
+    onSaved();
+  }
+
+  @override
+  Future<void> addSiteExpense(
+    BuildContext context,
+    WidgetRef ref, {
+    required ProjectDetail detail,
+    required VoidCallback onSaved,
+  }) async {
+    calls.add('siteExpense');
+    onSaved();
+  }
 }

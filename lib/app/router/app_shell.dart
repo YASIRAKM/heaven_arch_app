@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:heavens_architecture/app/router/app_navigation.dart';
+import 'package:heavens_architecture/app/router/routes.dart';
+import 'package:heavens_architecture/app/router/shell/all_features_dialog.dart';
 import 'package:heavens_architecture/app/router/shell/module_navigation.dart';
 import 'package:heavens_architecture/app/router/shell/shell_top_bar.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
@@ -10,11 +12,14 @@ import 'package:heavens_architecture/features/auth/presentation/pages/account_me
 import 'package:heavens_architecture/shared/responsive/breakpoints.dart';
 import 'package:heavens_architecture/shared/widgets/adaptive_scaffold.dart';
 import 'package:heavens_architecture/shared/widgets/brand_lockup.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// WorkLedger's shell: four destinations with their nested modules
-/// (`AppShell.tsx`). Bottom bar on compact, collapsed rail on medium, and an
-/// extended rail with the module list on expanded. Destinations and modules
-/// come from [AppNavigation]; modules the role cannot read are hidden.
+/// WorkLedger's shell: Home dashboard plus four domain destinations.
+/// - Compact (mobile): mobile AppBar with Back button on non-home/detail
+///   screens, bottom NavigationBar, and an All Features FAB.
+/// - Medium: collapsed rail with module chips and top-bar Features button.
+/// - Expanded (Web/Desktop): extended rail showing all permitted modules
+///   grouped by section, plus top-bar Features switcher (`Ctrl+J` / `⌘J`).
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({
     required this.navigationShell,
@@ -48,12 +53,23 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   void _toggleSearch() => setState(() => _isSearchOpen = !_isSearchOpen);
 
-  /// Ctrl+K or ⌘K, as the prototype. Opens the compact search row first.
+  /// Ctrl+K or ⌘K focuses the workspace search.
   void _focusSearch() {
     if (!_isSearchOpen) setState(() => _isSearchOpen = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _searchFocus.requestFocus();
     });
+  }
+
+  /// Ctrl+J or ⌘J opens the All Features quick switcher.
+  void _openAllFeatures() => showAllFeaturesDialog(context);
+
+  void _handleMobileBack() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.dashboard);
+    }
   }
 
   void _selectDestination(int index) {
@@ -65,11 +81,18 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final role = ref.watch(currentUserRoleProvider);
     final size = context.screenSizeClass;
+    final compact = size == ScreenSize.compact;
+    final expanded = size == ScreenSize.expanded;
     final destination =
         PrimaryDestination.values[widget.navigationShell.currentIndex];
     final modules = AppNavigation.itemsFor(destination, role);
-    final showModules = modules.length > 1;
-    final expanded = size == ScreenSize.expanded;
+    final showCompactStrip = modules.length > 1;
+    final showMobileBack =
+        compact && (widget.location != AppRoutes.dashboard || context.canPop());
+    final allSections = AppNavigation.allSectionsFor(
+      role,
+      includeHome: false,
+    );
 
     final body = Column(
       children: [
@@ -80,9 +103,11 @@ class _AppShellState extends ConsumerState<AppShell> {
           searchFocus: _searchFocus,
           isSearchOpen: _isSearchOpen,
           onToggleSearch: _toggleSearch,
+          onBack: showMobileBack ? _handleMobileBack : null,
+          onOpenAllFeatures: _openAllFeatures,
           account: const AccountMenuButton(),
         ),
-        if (showModules && !expanded)
+        if (showCompactStrip && !expanded)
           ModuleNavStrip(
             label: '${destination.label} module views',
             items: modules,
@@ -99,6 +124,10 @@ class _AppShellState extends ConsumerState<AppShell> {
             _focusSearch,
         const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
             _focusSearch,
+        const SingleActivator(LogicalKeyboardKey.keyJ, control: true):
+            _openAllFeatures,
+        const SingleActivator(LogicalKeyboardKey.keyJ, meta: true):
+            _openAllFeatures,
       },
       child: Focus(
         autofocus: true,
@@ -106,23 +135,27 @@ class _AppShellState extends ConsumerState<AppShell> {
           destinations: _destinations,
           selectedIndex: widget.navigationShell.currentIndex,
           onDestinationSelected: _selectDestination,
+          floatingActionButton: compact
+              ? FloatingActionButton(
+                  tooltip: 'All features',
+                  onPressed: _openAllFeatures,
+                  child: const Icon(LucideIcons.layoutGrid),
+                )
+              : null,
           railLeading: expanded
               ? const Padding(
                   padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: BrandLockup(),
                 )
               : null,
-          railTrailing: expanded && showModules
+          railTrailing: expanded && allSections.isNotEmpty
               ? ModuleNavList(
-                  heading: destination.modulesHeading,
-                  items: modules,
+                  sections: allSections,
                   location: widget.location,
                   onSelected: context.go,
                 )
               : null,
-          body: size == ScreenSize.compact
-              ? SafeArea(bottom: false, child: body)
-              : body,
+          body: compact ? SafeArea(bottom: false, child: body) : body,
         ),
       ),
     );

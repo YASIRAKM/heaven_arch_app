@@ -8,8 +8,12 @@
 abstract final class AppRoutes {
   static const root = '/';
 
-  /// Where `/` and every signed-in start land, as React's `/` redirect.
-  static const String home = projectsWorkspace;
+  /// Where `/` and every signed-in start land.
+  static const String home = dashboard;
+
+  // Dashboard
+  static const dashboard = '/dashboard';
+  static const dashboardName = 'dashboard';
 
   // Auth: outside the four destinations, with no token or email in the URL.
   static const signIn = '/sign-in';

@@ -4,8 +4,9 @@ enum AppFlavor { dev, staging, prod }
 ///
 /// `API_BASE_URL` is the versioned API root and must end in `/api/v1`:
 /// ```sh
-/// flutter run --dart-define=FLAVOR=dev                       # http://localhost:5020/api/v1
-/// flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5020/api/v1   # Android emulator
+/// flutter run --dart-define=FLAVOR=dev                       # https://heaven-arch-backend.onrender.com/api/v1
+/// flutter run --dart-define=API_BASE_URL=http://localhost:5020/api/v1   # Local API
+/// flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5020/api/v1    # Android emulator
 /// flutter run --dart-define=FLAVOR=prod --dart-define=API_BASE_URL=https://<host>/api/v1
 /// ```
 final class AppConfig {
@@ -55,9 +56,11 @@ final class AppConfig {
     );
   }
 
-  /// Local API from `HeavenArchitecture` `launchSettings.json`. On the Android
-  /// emulator, pass `http://10.0.2.2:5020/api/v1` instead.
-  static const devApiBaseUrl = 'http://localhost:5020/api/v1';
+  /// Default backend API URL when `API_BASE_URL` is not passed. For local
+  /// `HeavenArchitecture`, pass `http://localhost:5020/api/v1` (or
+  /// `http://10.0.2.2:5020/api/v1` on the Android emulator).
+  static const devApiBaseUrl =
+      'https://heaven-arch-backend.onrender.com/api/v1';
 
   static const apiPathSuffix = '/api/v1';
 

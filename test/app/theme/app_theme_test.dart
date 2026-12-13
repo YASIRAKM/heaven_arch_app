@@ -23,6 +23,8 @@ void main() {
       expect(scheme.onPrimary, const Color(0xFFFFFFFF));
       expect(scheme.primaryContainer, const Color(0xFFE8F4F2));
       expect(scheme.onPrimaryContainer, const Color(0xFF105D56));
+      expect(scheme.secondaryContainer, const Color(0xFFE7F3F2));
+      expect(scheme.onSecondaryContainer, const Color(0xFF105D56));
       expect(scheme.surface, const Color(0xFFFFFFFF));
       expect(scheme.surfaceContainerHigh, const Color(0xFFF1F4F7));
       expect(scheme.onSurface, const Color(0xFF172433));
@@ -40,6 +42,8 @@ void main() {
       expect(scheme.onPrimary, const Color(0xFF10201E));
       expect(scheme.primaryContainer, const Color(0xFF203B38));
       expect(scheme.onPrimaryContainer, const Color(0xFFC5F3EB));
+      expect(scheme.secondaryContainer, const Color(0xFF203E3B));
+      expect(scheme.onSecondaryContainer, const Color(0xFFC5F3EB));
       expect(scheme.surface, const Color(0xFF18212B));
       expect(scheme.surfaceContainerHigh, const Color(0xFF202B36));
       expect(scheme.onSurface, const Color(0xFFF1F5F7));
@@ -125,6 +129,10 @@ void main() {
         'danger on soft': (colors.danger, colors.dangerSoft),
         'info on soft': (colors.info, colors.infoSoft),
         'accent ink on accent soft': (colors.accentInk, colors.accentSoft),
+        'accent ink on selected surface': (
+          colors.accentInk,
+          colors.surfaceSelected,
+        ),
       }.forEach((label, pair) {
         test('$name: $label', () {
           expect(contrast(pair.$1, pair.$2), greaterThanOrEqualTo(4.5));

@@ -23,6 +23,8 @@ final class AssetExpenseForm {
     required List<EquipmentLookupOption> vendors,
     required List<EquipmentLookupOption> cashAccounts,
     this.existing,
+    this.initialProjectId,
+    String? initialProjectName,
   }) : name = TextFieldSpec(
          key: 'name',
          label: kind == AssetExpenseKind.asset
@@ -58,7 +60,11 @@ final class AssetExpenseForm {
          options: [
            if (kind != AssetExpenseKind.siteExpense)
              const ModuleOption<String?>(value: null, label: 'Not allocated'),
-           ..._options(projects, existing?.projectId, 'Current project'),
+           ..._options(
+             projects,
+             existing?.projectId ?? initialProjectId,
+             initialProjectName ?? 'Current project',
+           ),
          ],
        ),
        vehicle = SelectFieldSpec<String?>(
@@ -97,6 +103,7 @@ final class AssetExpenseForm {
 
   final AssetExpenseKind kind;
   final AssetExpense? existing;
+  final String? initialProjectId;
 
   final TextFieldSpec name;
   final TextFieldSpec category;
@@ -191,7 +198,8 @@ final class AssetExpenseForm {
       return const RecordFormValues.empty()
           .set(entryDate, today)
           .set(quantity, Decimal.one)
-          .set(paidFrom, true);
+          .set(paidFrom, true)
+          .set(project, initialProjectId);
     }
     return const RecordFormValues.empty()
         .set(name, record.name)

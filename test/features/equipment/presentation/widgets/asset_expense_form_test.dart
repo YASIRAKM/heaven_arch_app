@@ -96,4 +96,19 @@ void main() {
 
     expect(f.vendor.options.map((o) => o.value), contains('other-vendor'));
   });
+
+  test('preselects initialProjectId for a new site expense', () {
+    final f = AssetExpenseForm(
+      kind: AssetExpenseKind.siteExpense,
+      initialProjectId: 'p-custom',
+      initialProjectName: 'Meridian Villa',
+      projects: const [],
+      vehicles: const [],
+      vendors: const [],
+      cashAccounts: const [],
+    );
+
+    expect(f.project.options.map((o) => o.value), contains('p-custom'));
+    expect(f.initialValues().get(f.project), 'p-custom');
+  });
 }

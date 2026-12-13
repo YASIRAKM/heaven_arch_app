@@ -14,6 +14,7 @@ import 'package:heavens_architecture/shared/widgets/module/form/confirm_action_d
 import 'package:heavens_architecture/shared/widgets/module/form/record_field_spec.dart';
 import 'package:heavens_architecture/shared/widgets/module/form/record_form_dialog.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_option.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // The workspace's write dialogs. Each binds one write controller: the
 // dialog shows its busy and failure state and closes only once the server
@@ -223,3 +224,90 @@ Future<bool?> showUnassignDialog(
     ),
   );
 }
+
+/// Sources that post a debit to a project ledger.
+enum ProjectDebitKind { materialBill, siteExpense, payroll }
+
+/// Chooser dialog shown when clicking "Add project debit" inside Workspace.
+Future<ProjectDebitKind?> showAddProjectDebitDialog(
+  BuildContext context, {
+  required String projectName,
+  required bool canManage,
+}) => showDialog<ProjectDebitKind>(
+  context: context,
+  builder: (dialogContext) => Dialog(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        'Add project debit',
+                        style: Theme.of(dialogContext).textTheme.titleMedium,
+                      ),
+                      Text(
+                        'Choose how to record a debit for $projectName',
+                        style: Theme.of(dialogContext).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  icon: const Icon(LucideIcons.x, size: 18),
+                ),
+              ],
+            ),
+            const Divider(height: 12),
+            ListTile(
+              leading: const Icon(LucideIcons.receipt),
+              title: const Text('Material bill'),
+              subtitle: const Text(
+                'Draft a vendor material bill linked to this project',
+              ),
+              trailing: const Icon(LucideIcons.chevronRight, size: 16),
+              onTap: () => Navigator.of(
+                dialogContext,
+              ).pop(ProjectDebitKind.materialBill),
+            ),
+            if (canManage) ...[
+              ListTile(
+                leading: const Icon(LucideIcons.wrench),
+                title: const Text('Site expense'),
+                subtitle: const Text(
+                  'Record and allocate a site expense directly to this project',
+                ),
+                trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                onTap: () => Navigator.of(
+                  dialogContext,
+                ).pop(ProjectDebitKind.siteExpense),
+              ),
+              ListTile(
+                leading: const Icon(LucideIcons.users),
+                title: const Text('Weekly payroll'),
+                subtitle: const Text(
+                  'Allocate labor wages from a weekly payroll run',
+                ),
+                trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                onTap: () =>
+                    Navigator.of(dialogContext).pop(ProjectDebitKind.payroll),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  ),
+);

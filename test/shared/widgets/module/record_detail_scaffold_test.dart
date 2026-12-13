@@ -192,4 +192,26 @@ void main() {
     expect(find.text('No internet connection'), findsOneWidget);
     expect(find.text('Contact & notes'), findsOneWidget);
   });
+
+  testWidgets('ProfileSummaryCard aligns actions to the right edge at 1280', (
+    tester,
+  ) async {
+    await _setWidth(tester, 1280);
+    await tester.pumpApp(
+      Scaffold(
+        body: ProfileSummaryCard(
+          kicker: 'Employee',
+          title: 'Ravi Kumar',
+          actions: [ModuleAction(label: 'Edit employee', onPressed: () {})],
+        ),
+      ),
+    );
+    final actionRight = tester.getTopRight(
+      find.ancestor(
+        of: find.text('Edit employee'),
+        matching: find.byType(ModuleActionButton),
+      ),
+    );
+    expect(actionRight.dx, greaterThan(1200));
+  });
 }

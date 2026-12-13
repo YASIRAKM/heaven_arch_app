@@ -57,7 +57,7 @@ final class ClientsListControllerProvider
 }
 
 String _$clientsListControllerHash() =>
-    r'2a1878f124701dbfcf9af1abb721102c185359a1';
+    r'35fc02827024652cbd72facf35112172062499f1';
 
 /// One page of the client directory for the filter, search and page in the
 /// URL. A new URL is a new instance, so the args are the list state.
@@ -147,7 +147,7 @@ final class ActiveClientCountControllerProvider
 }
 
 String _$activeClientCountControllerHash() =>
-    r'3f94fd178c47cda71886a3694b48483c9671cec0';
+    r'3d4af26bbc2f4340d8d253d3ea7b2902fc7ecab1';
 
 /// Count of non-archived clients the member can see, for the "Active
 /// clients" metric. Asks for a one-row page and reads `totalCount`.
