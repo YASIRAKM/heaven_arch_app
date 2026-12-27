@@ -33,10 +33,7 @@ void main() {
         'Equipment & overheads',
       ]);
       expect(_labels(PrimaryDestination.money, null), hasLength(5));
-      expect(_labels(PrimaryDestination.projects, null), [
-        'Projects',
-        'Workspace',
-      ]);
+      expect(_labels(PrimaryDestination.projects, null), ['Projects']);
     });
 
     test('shows owners and administrators every module', () {
@@ -118,7 +115,7 @@ void main() {
       expect(AppNavigation.titleFor('/clients/c-1'), 'Client profile');
       expect(AppNavigation.titleFor('/projects'), 'Projects');
       expect(
-        AppNavigation.titleFor('/projects/workspace/ledger'),
+        AppNavigation.titleFor('/projects/p-1/workspace/ledger'),
         'Project workspace',
       );
       expect(
@@ -135,23 +132,18 @@ void main() {
     final projects = AppNavigation.items.firstWhere(
       (i) => i.label == 'Projects',
     );
-    final workspace = AppNavigation.items.firstWhere(
-      (i) => i.label == 'Workspace',
-    );
     final bills = AppNavigation.items.firstWhere(
       (i) => i.label == 'Bills review',
     );
 
-    test('keeps the Projects list inactive inside a workspace', () {
-      expect(projects.isActiveAt('/projects'), isTrue);
-      expect(projects.isActiveAt('/projects/workspace'), isFalse);
-    });
-
-    test('marks Workspace active for any project workspace', () {
-      expect(workspace.isActiveAt('/projects/workspace/plans'), isTrue);
-      expect(workspace.isActiveAt('/projects/p-1/workspace/ledger'), isTrue);
-      expect(workspace.isActiveAt('/projects'), isFalse);
-    });
+    test(
+      'marks unified Projects active for the directory and any project workspace',
+      () {
+        expect(projects.isActiveAt('/projects'), isTrue);
+        expect(projects.isActiveAt('/projects/p-1/workspace/ledger'), isTrue);
+        expect(projects.isActiveAt('/clients'), isFalse);
+      },
+    );
 
     test('marks a module active on its detail path', () {
       expect(bills.isActiveAt('/money/bills/b-1'), isTrue);

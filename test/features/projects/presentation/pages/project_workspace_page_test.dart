@@ -295,7 +295,10 @@ void main() {
         );
       }
 
-      await tester.tap(find.text('Add project debit').first);
+      final debitButton = find.text('Add project debit').first;
+      await tester.ensureVisible(debitButton);
+      await tester.pumpAndSettle();
+      await tester.tap(debitButton);
       await tester.pumpAndSettle();
       expect(
         find.text('Choose how to record a debit for Greenfield Residence'),
@@ -304,6 +307,53 @@ void main() {
       await tester.tap(find.text('Site expense'));
       await tester.pumpAndSettle();
       expect(calls.last, 'siteExpense');
+      expect(
+        Uri.parse(locationOf(router)).path,
+        '/projects/$projectId/workspace',
+      );
+    },
+  );
+
+  testWidgets('hides duplicate in-page back button on compact mobile only', (
+    tester,
+  ) async {
+    await pump(tester, size: const Size(400, 900));
+    expect(find.widgetWithText(OutlinedButton, 'Projects'), findsNothing);
+
+    await pump(tester);
+    expect(find.widgetWithText(OutlinedButton, 'Projects'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Add project debit shows mobile AppBar BackButton instead of Close X',
+    (tester) async {
+      final router = await pump(tester, size: const Size(400, 900));
+
+      final debitButton = find.text('Add project debit').first;
+      await tester.ensureVisible(debitButton);
+      await tester.pumpAndSettle();
+      await tester.tap(debitButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add project debit'), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(BackButton),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Close'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Close'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(BackButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
       expect(
         Uri.parse(locationOf(router)).path,
         '/projects/$projectId/workspace',

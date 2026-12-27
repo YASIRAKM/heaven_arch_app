@@ -10,10 +10,13 @@ import 'package:heavens_architecture/features/materials/presentation/providers/v
 import 'package:heavens_architecture/features/materials/presentation/widgets/editor_pending_dialog.dart';
 import 'package:heavens_architecture/features/materials/presentation/widgets/voice_capture_dialog.dart';
 
-/// Opens the voice transcript form and pops with the created capture once
-/// the server confirms it.
+/// Opens the voice capture form (live Malayalam/English speech recognition,
+/// mic record, audio file, or transcript) and pops with the created capture
+/// once confirmed by the server.
 class VoiceCaptureHost extends ConsumerWidget {
-  const VoiceCaptureHost({super.key});
+  const VoiceCaptureHost({this.initialProjectId, super.key});
+
+  final String? initialProjectId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +26,12 @@ class VoiceCaptureHost extends ConsumerWidget {
         Navigator.of(context).pop<Capture>(created);
       }
     });
-    void close() => Navigator.of(context).pop();
+    final controller = ref.read(voiceCaptureControllerProvider.notifier);
+    void close() {
+      controller.reset();
+      Navigator.of(context).pop();
+    }
+
     final lookups = BillLookups.watch(ref);
     if (lookups.isLoading) {
       return EditorPendingDialog(
@@ -36,20 +44,37 @@ class VoiceCaptureHost extends ConsumerWidget {
     return VoiceCaptureDialog(
       vendors: lookups.vendors,
       projects: lookups.projects,
+      initialProjectId: initialProjectId,
       requireProject: MaterialsPermissions(
         ref.watch(currentUserRoleProvider),
       ).mustLinkProject,
+      audioFileName: state.audioFile?.fileName,
+      isRecording: state.isRecording,
+      isListening: state.isListening,
+      speechLanguage: state.speechLanguage,
+      onSpeechLanguageChanged: controller.setSpeechLanguage,
+      onStartDictation: (currentText, onUpdated) => unawaited(
+        controller.startDictation(
+          baseTranscript: currentText,
+          onTranscriptUpdated: onUpdated,
+        ),
+      ),
+      onStopDictation: () => unawaited(controller.stopDictation()),
+      audioFailure: state.audioFailure,
+      onStartRecording: () => unawaited(controller.startRecording()),
+      onStopRecording: () => unawaited(controller.stopRecording()),
+      onPickAudio: () => unawaited(controller.pickAudioFile()),
+      onClearAudio: controller.clearAudio,
       isSubmitting: state.isRunning,
       failure: state.failure,
       onCancel: close,
       onSubmit: (values) => unawaited(
-        ref
-            .read(voiceCaptureControllerProvider.notifier)
-            .submit(
-              transcript: values.transcript,
-              projectId: values.projectId,
-              vendorId: values.vendorId,
-            ),
+        controller.submit(
+          transcript: values.transcript,
+          projectId: values.projectId,
+          vendorId: values.vendorId,
+          convertedDraft: values.convertedDraft,
+        ),
       ),
     );
   }

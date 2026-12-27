@@ -111,9 +111,14 @@ class _Content extends StatelessWidget {
     final side = compact ? 17.0 : 22.0;
     final divider = BorderSide(color: scheme.outlineVariant);
     final header = Container(
-      padding: EdgeInsets.fromLTRB(side, compact ? 12 : 16, 10, 12),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 4 : side,
+        compact ? 8 : 16,
+        compact ? 16 : 10,
+        compact ? 8 : 12,
+      ),
       decoration: BoxDecoration(border: Border(bottom: divider)),
-      child: _Header(frame: frame),
+      child: _Header(frame: frame, compact: compact),
     );
     final body = Padding(
       padding: EdgeInsets.symmetric(horizontal: side, vertical: 16),
@@ -122,32 +127,42 @@ class _Content extends StatelessWidget {
     final footerPadding = EdgeInsets.fromLTRB(side, 12, side, 14);
     final footerDecoration = BoxDecoration(border: Border(top: divider));
     if (fill) {
-      // Full screen: the title scrolls with the fields so a short screen with
-      // the keyboard open keeps room to type, and Cancel and Save stay pinned
-      // side by side at the bottom.
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [header, body],
+      // Full screen: pin the mobile AppBar header and footer actions whenever
+      // vertical space allows; on tight viewports (e.g. 320x480 or 320x640
+      // with soft keyboard at 2x scale), let the header scroll so the form
+      // stays usable without overflowing.
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final pinHeader = constraints.maxHeight >= 520;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (pinHeader) header,
+              Expanded(
+                child: SingleChildScrollView(
+                  child: pinHeader
+                      ? body
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [header, body],
+                        ),
+                ),
               ),
-            ),
-          ),
-          if (frame.actions.isNotEmpty)
-            Container(
-              padding: footerPadding,
-              decoration: footerDecoration,
-              child: Row(
-                spacing: 8,
-                children: [
-                  for (final action in frame.actions) Expanded(child: action),
-                ],
-              ),
-            ),
-        ],
+              if (frame.actions.isNotEmpty)
+                Container(
+                  padding: footerPadding,
+                  decoration: footerDecoration,
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      for (final action in frame.actions)
+                        Expanded(child: action),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
       );
     }
     return Column(
@@ -173,14 +188,50 @@ class _Content extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.frame});
+  const _Header({required this.frame, required this.compact});
 
   final ModuleDialogFrame frame;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final scheme = context.colorScheme;
     final subtitle = frame.subtitle;
+    final titleColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: compact ? 3 : 5,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            frame.title,
+            style: TextStyle(
+              fontFamily: AppFonts.heading,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.03 * 18,
+              color: scheme.onSurface,
+            ),
+          ),
+        ),
+        if (subtitle != null)
+          Text(
+            subtitle,
+            style: context.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+    if (compact) {
+      return Row(
+        spacing: 4,
+        children: [
+          BackButton(onPressed: frame.busy ? null : frame.onClose),
+          Expanded(child: titleColumn),
+        ],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
@@ -188,32 +239,7 @@ class _Header extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 5,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    frame.title,
-                    style: TextStyle(
-                      fontFamily: AppFonts.heading,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.03 * 18,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                ),
-                if (subtitle != null)
-                  Text(
-                    subtitle,
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
+            child: titleColumn,
           ),
         ),
         IconButton(

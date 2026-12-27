@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:heavens_architecture/core/providers/core_providers.dart';
+import 'package:heavens_architecture/core/utils/idempotency_key_generator.dart';
 import 'package:heavens_architecture/features/advances/domain/entities/advance_parties.dart';
 import 'package:heavens_architecture/features/advances/domain/entities/client_advance.dart';
 import 'package:heavens_architecture/features/advances/domain/entities/employee_advance.dart';
@@ -14,7 +15,12 @@ import 'package:heavens_architecture/features/advances/presentation/widgets/adva
 import 'package:heavens_architecture/features/advances/presentation/widgets/party_picker_dialog.dart';
 import 'package:heavens_architecture/shared/formatting/money_format.dart';
 import 'package:heavens_architecture/shared/state/async_write_state.dart';
+import 'package:heavens_architecture/shared/widgets/async_value_view.dart';
+import 'package:heavens_architecture/shared/widgets/callout.dart';
+import 'package:heavens_architecture/shared/widgets/loading_state.dart';
 import 'package:heavens_architecture/shared/widgets/module/form/record_form_dialog.dart';
+import 'package:heavens_architecture/shared/widgets/module/module_dialog_frame.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 // The Advances write dialogs and pickers. Each write dialog binds one
 // controller: it shows busy and failure state, keeps input on failure and
@@ -32,45 +38,137 @@ Future<ClientAdvance?> showRecordClientReceiptDialog(
 }) {
   ref.read(recordClientAdvanceControllerProvider.notifier).reset();
   final keyGenerator = ref.read(idempotencyKeyGeneratorProvider);
+  return showRecordFormDialog<ClientAdvance>(
+    context: context,
+    builder: (dialogContext) => RecordClientReceiptDialog(
+      summary: summary,
+      accounts: accounts,
+      keyGenerator: keyGenerator,
+      onSaved: (saved) => Navigator.of(dialogContext).pop(saved),
+      onCancel: () => Navigator.of(dialogContext).pop(),
+    ),
+  );
+}
+
+/// Opens the client receipt modal directly from another module (such as Project
+/// Workspace), watching [cashAccountsProvider] inside the dialog itself so the
+/// underlying route is never popped while accounts load.
+Future<ClientAdvance?> showProjectClientReceiptDialog(
+  BuildContext context,
+  WidgetRef ref, {
+  required AdvanceProjectSummary summary,
+}) {
+  ref.read(recordClientAdvanceControllerProvider.notifier).reset();
+  if (ref.read(cashAccountsProvider).hasError) {
+    ref.invalidate(cashAccountsProvider);
+  }
+  final keyGenerator = ref.read(idempotencyKeyGeneratorProvider);
   final project = summary.project;
+  final subtitle = '${project.clientName} · ${project.name}';
   return showRecordFormDialog<ClientAdvance>(
     context: context,
     builder: (dialogContext) => Consumer(
       builder: (context, ref, _) {
-        ref.listen(recordClientAdvanceControllerProvider, (previous, next) {
-          final saved = confirmedValue(previous, next);
-          if (saved != null) Navigator.of(dialogContext).pop(saved);
-        });
-        final state = ref.watch(recordClientAdvanceControllerProvider);
-        return RecordFormDialog(
-          title: 'Record client receipt',
-          subtitle: '${project.clientName} · ${project.name}',
-          note:
-              'Confirmed receipts create a cashbook inflow and project credit. '
-              'A quotation link is not proof of receipt.',
-          fields: AdvanceFormFields.clientReceipt(accounts),
-          initialValues: AdvanceFormFields.initialClientReceipt(
-            partyLabel: '${project.clientName} · ${project.name}',
-            today: DateTime.now(),
+        final accountsAsync = ref.watch(cashAccountsProvider);
+        void close() => Navigator.of(dialogContext).pop();
+        return accountsAsync.when(
+          loading: () => ModuleDialogFrame(
+            title: 'Record client receipt',
+            subtitle: subtitle,
+            maxWidth: 540,
+            onClose: close,
+            actions: [
+              OutlinedButton(onPressed: close, child: const Text('Close')),
+            ],
+            child: const SizedBox(
+              height: 160,
+              child: LoadingState(message: 'Loading cash accounts…'),
+            ),
           ),
-          submitLabel: 'Record receipt',
-          keyGenerator: keyGenerator,
-          isSubmitting: state.isLoading,
-          failure: failureOf(state),
-          onSubmit: (submission) => unawaited(
-            ref
-                .read(recordClientAdvanceControllerProvider.notifier)
-                .record(
-                  projectId: project.id,
-                  draft: AdvanceFormFields.clientDraftOf(submission.values),
-                  key: submission.idempotencyKey,
-                ),
+          error: (error, _) => ModuleDialogFrame(
+            title: 'Record client receipt',
+            subtitle: subtitle,
+            maxWidth: 540,
+            onClose: close,
+            actions: [
+              OutlinedButton(onPressed: close, child: const Text('Close')),
+              FilledButton.icon(
+                onPressed: () => ref.invalidate(cashAccountsProvider),
+                icon: const Icon(LucideIcons.refreshCw, size: 15),
+                label: const Text('Retry'),
+              ),
+            ],
+            child: Callout(
+              message:
+                  'Could not load cash accounts: ${asyncErrorMessage(error)}',
+              tone: CalloutTone.danger,
+            ),
           ),
-          onCancel: () => Navigator.of(dialogContext).pop(),
+          data: (accounts) => RecordClientReceiptDialog(
+            summary: summary,
+            accounts: accounts,
+            keyGenerator: keyGenerator,
+            onSaved: (saved) => Navigator.of(dialogContext).pop(saved),
+            onCancel: close,
+          ),
         );
       },
     ),
   );
+}
+
+/// Form dialog body for recording a client advance receipt against a project.
+class RecordClientReceiptDialog extends ConsumerWidget {
+  const RecordClientReceiptDialog({
+    required this.summary,
+    required this.accounts,
+    required this.keyGenerator,
+    required this.onSaved,
+    required this.onCancel,
+    super.key,
+  });
+
+  final AdvanceProjectSummary summary;
+  final List<CashAccountOption> accounts;
+  final IdempotencyKeyGenerator keyGenerator;
+  final ValueChanged<ClientAdvance> onSaved;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final project = summary.project;
+    ref.listen(recordClientAdvanceControllerProvider, (previous, next) {
+      final saved = confirmedValue(previous, next);
+      if (saved != null) onSaved(saved);
+    });
+    final state = ref.watch(recordClientAdvanceControllerProvider);
+    return RecordFormDialog(
+      title: 'Record client receipt',
+      subtitle: '${project.clientName} · ${project.name}',
+      note:
+          'Confirmed receipts create a cashbook inflow and project credit. '
+          'A quotation link is not proof of receipt.',
+      fields: AdvanceFormFields.clientReceipt(accounts),
+      initialValues: AdvanceFormFields.initialClientReceipt(
+        partyLabel: '${project.clientName} · ${project.name}',
+        today: DateTime.now(),
+      ),
+      submitLabel: 'Record receipt',
+      keyGenerator: keyGenerator,
+      isSubmitting: state.isLoading,
+      failure: failureOf(state),
+      onSubmit: (submission) => unawaited(
+        ref
+            .read(recordClientAdvanceControllerProvider.notifier)
+            .record(
+              projectId: project.id,
+              draft: AdvanceFormFields.clientDraftOf(submission.values),
+              key: submission.idempotencyKey,
+            ),
+      ),
+      onCancel: onCancel,
+    );
+  }
 }
 
 /// Pay a salary advance to [employee]. Returns the paid advance.

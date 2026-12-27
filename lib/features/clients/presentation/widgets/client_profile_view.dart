@@ -6,6 +6,7 @@ import 'package:heavens_architecture/features/clients/presentation/models/client
 import 'package:heavens_architecture/features/clients/presentation/widgets/client_status_style.dart';
 import 'package:heavens_architecture/features/clients/presentation/widgets/owned_projects_card.dart';
 import 'package:heavens_architecture/features/projects/domain/entities/project.dart';
+import 'package:heavens_architecture/shared/responsive/breakpoints.dart';
 import 'package:heavens_architecture/shared/widgets/async_value_view.dart';
 import 'package:heavens_architecture/shared/widgets/callout.dart';
 import 'package:heavens_architecture/shared/widgets/metric_grid.dart';
@@ -90,11 +91,12 @@ class ClientProfileView extends StatelessWidget {
           returnContext: returnContext,
           onReturn: onReturn,
           actions: [
-            ModuleAction(
-              label: 'Clients',
-              icon: LucideIcons.arrowLeft,
-              onPressed: onBackToList,
-            ),
+            if (context.screenSizeClass != ScreenSize.compact)
+              ModuleAction(
+                label: 'Clients',
+                icon: LucideIcons.arrowLeft,
+                onPressed: onBackToList,
+              ),
             addProject,
           ],
           summary: ProfileSummaryCard(

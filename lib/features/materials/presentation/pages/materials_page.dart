@@ -12,12 +12,9 @@ import 'package:heavens_architecture/features/materials/domain/entities/material
 import 'package:heavens_architecture/features/materials/presentation/materials_permissions.dart';
 import 'package:heavens_architecture/features/materials/presentation/materials_query_keys.dart';
 import 'package:heavens_architecture/features/materials/presentation/pages/bill_editor_host.dart';
-import 'package:heavens_architecture/features/materials/presentation/pages/file_capture_host.dart';
-import 'package:heavens_architecture/features/materials/presentation/pages/voice_capture_host.dart';
-import 'package:heavens_architecture/features/materials/presentation/providers/file_capture_controller.dart';
+import 'package:heavens_architecture/features/materials/presentation/pages/capture_bill_flow.dart';
 import 'package:heavens_architecture/features/materials/presentation/providers/materials_list_providers.dart';
 import 'package:heavens_architecture/features/materials/presentation/providers/materials_list_query_controller.dart';
-import 'package:heavens_architecture/features/materials/presentation/widgets/capture_mode_dialog.dart';
 import 'package:heavens_architecture/features/materials/presentation/widgets/materials_list_view.dart';
 import 'package:heavens_architecture/shared/widgets/module/form/record_form_dialog.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_handoff.dart';
@@ -105,46 +102,17 @@ class _MaterialsPageState extends ConsumerState<MaterialsPage> {
   );
 
   Future<void> _capture() async {
-    final choice = await showRecordFormDialog<_CaptureChoice>(
-      context: context,
-      builder: (dialogContext) => CaptureModeDialog(
-        onManual: () => Navigator.of(dialogContext).pop(_CaptureChoice.manual),
-        onVoice: () => Navigator.of(dialogContext).pop(_CaptureChoice.voice),
-        onPhotos: () => Navigator.of(dialogContext).pop(_CaptureChoice.photos),
-        onPdf: () => Navigator.of(dialogContext).pop(_CaptureChoice.pdf),
-        onCancel: () => Navigator.of(dialogContext).pop(),
-      ),
-    );
-    if (!mounted || choice == null) return;
-    switch (choice) {
-      case _CaptureChoice.manual:
-        final saved = await _showEditor();
-        if (!mounted || saved == null) return;
-        context.showSnackBar(
-          'Draft bill ${saved.billNumber} saved. It affects no ledger yet.',
-        );
-      case _CaptureChoice.voice:
-        final capture = await showRecordFormDialog<Capture>(
-          context: context,
-          builder: (_) => const VoiceCaptureHost(),
-        );
-        if (!mounted || capture == null) return;
-        _openCapture(capture);
-      case _CaptureChoice.photos:
-        await _captureFiles(FileCaptureKind.photos);
-      case _CaptureChoice.pdf:
-        await _captureFiles(FileCaptureKind.pdf);
+    final outcome = await showCaptureBillFlow(context, ref);
+    if (!mounted || outcome == null) return;
+    if (outcome.bill case final saved?) {
+      context.showSnackBar(
+        'Draft bill ${saved.billNumber} saved. It affects no ledger yet.',
+      );
+      return;
     }
-  }
-
-  Future<void> _captureFiles(FileCaptureKind kind) async {
-    final capture = await showRecordFormDialog<Capture>(
-      context: context,
-      builder: (_) => FileCaptureHost(kind: kind),
-    );
-    if (!mounted || capture == null) return;
-    context.showSnackBar('Files uploaded. Review the suggested draft.');
-    _openCapture(capture);
+    if (outcome.capture case final capture?) {
+      _openCapture(capture);
+    }
   }
 
   void _go(Map<String, String> query) => context.go(
@@ -245,5 +213,3 @@ class _MaterialsPageState extends ConsumerState<MaterialsPage> {
     );
   }
 }
-
-enum _CaptureChoice { manual, voice, photos, pdf }

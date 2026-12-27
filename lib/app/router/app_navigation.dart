@@ -23,7 +23,7 @@ enum PrimaryDestination {
 
   /// Heading above the nested module list.
   String get modulesHeading => switch (this) {
-    PrimaryDestination.projects => 'PROJECT VIEWS',
+    PrimaryDestination.projects => 'PROJECTS',
     PrimaryDestination.home => 'HOME',
     _ => '${label.toUpperCase()} MODULES',
   };
@@ -257,20 +257,12 @@ abstract final class AppNavigation {
       module: AppModule.clients,
       description: 'Clients & accounts',
     ),
-    const ModuleNavItem(
+    ModuleNavItem(
       label: 'Projects',
       path: AppRoutes.projects,
       icon: LucideIcons.folderKanban,
       module: AppModule.projects,
-      description: 'Active & planned sites',
-      exact: true,
-    ),
-    ModuleNavItem(
-      label: 'Workspace',
-      path: AppRoutes.projectsWorkspace,
-      icon: LucideIcons.building2,
-      module: AppModule.projects,
-      description: 'Tabs, bills & ledger',
+      description: 'Directory & workspaces',
       alsoActiveWhen: _projectWorkspace,
     ),
     const ModuleNavItem(
@@ -442,9 +434,7 @@ abstract final class AppNavigation {
       return 'Dashboard';
     }
     if (location.startsWith('${AppRoutes.clients}/')) return 'Client profile';
-    if (location == AppRoutes.projectsWorkspace ||
-        location.startsWith('${AppRoutes.projectsWorkspace}/') ||
-        _projectWorkspace.hasMatch(location)) {
+    if (_projectWorkspace.hasMatch(location)) {
       return 'Project workspace';
     }
     return AppModule.forPath(location)?.title ?? 'WorkLedger';

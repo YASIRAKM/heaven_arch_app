@@ -124,8 +124,8 @@ class DashboardView extends StatelessWidget {
                     ),
                     FilledButton.icon(
                       onPressed: onOpenWorkspace,
-                      icon: const Icon(LucideIcons.building2, size: 16),
-                      label: const Text('Workspace'),
+                      icon: const Icon(LucideIcons.folderKanban, size: 16),
+                      label: const Text('Projects'),
                     ),
                   ],
                 ),

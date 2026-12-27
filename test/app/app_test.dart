@@ -141,9 +141,6 @@ const _modulePaths = <String, Type>{
   '/clients': ClientsPage,
   '/clients/c-1': ClientProfilePage,
   '/projects': ProjectsListPage,
-  // Without a project id the workspace asks which project to open.
-  '/projects/workspace': ProjectsListPage,
-  '/projects/workspace/ledger': ProjectsListPage,
   '/projects/p-1/workspace': ProjectWorkspacePage,
   '/projects/p-1/workspace/bills': ProjectWorkspacePage,
   '/operations/people': PeoplePage,
@@ -271,6 +268,19 @@ void main() {
       await _pumpApp(tester, location: '/money/bills/bill-42');
       final page = tester.widget<BillDetailPage>(find.byType(BillDetailPage));
       expect(page.billId, 'bill-42');
+    });
+
+    testWidgets('resolves legacy /projects/workspace to Projects', (
+      tester,
+    ) async {
+      final container = await _pumpApp(
+        tester,
+        size: _compact,
+        location: '/projects/workspace',
+      );
+      expect(_path(container), AppRoutes.projects);
+      expect(find.byType(ProjectsListPage), findsOneWidget);
+      expect(find.byType(ModuleNavStrip), findsNothing);
     });
 
     testWidgets('resolves the /money alias to Bills', (tester) async {
@@ -413,6 +423,33 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(_path(container), AppRoutes.cashbook);
+      },
+    );
+
+    testWidgets(
+      'project workspace on compact mobile shows only AppBar BackButton and returns cleanly',
+      (tester) async {
+        final container = await _pumpApp(
+          tester,
+          size: _compact,
+          location: '/projects/p-1/workspace',
+        );
+        expect(find.byType(BackButton), findsOneWidget);
+        expect(find.widgetWithText(OutlinedButton, 'Projects'), findsNothing);
+
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(_path(container), AppRoutes.projects);
+
+        container
+            .read(appRouterProvider)
+            .go(
+              '/projects/p-1/workspace?returnTo=%2Fclients%2Fc-1&returnLabel=Client',
+            );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(_path(container), '/clients/c-1');
       },
     );
 
@@ -639,7 +676,7 @@ void main() {
   });
 
   test('every module route path is under one of the destinations', () {
-    expect(_modulePaths, hasLength(31));
+    expect(_modulePaths, hasLength(29));
     for (final path in _modulePaths.keys) {
       expect(
         ['/dashboard', '/clients', '/projects', '/operations/', '/money/'].any(

@@ -64,7 +64,7 @@ class DashboardPage extends ConsumerWidget {
       quickGroups: quickGroups,
       onRefresh: () => ref.read(dashboardControllerProvider.notifier).refresh(),
       onNavigate: context.go,
-      onOpenWorkspace: () => context.go(AppRoutes.projectsWorkspace),
+      onOpenWorkspace: () => context.go(AppRoutes.projects),
       onOpenAllFeatures: () => showAllFeaturesDialog(context),
       onOpenProjectWorkspace: (id) => context.goNamed(
         AppRoutes.projectWorkspaceName,

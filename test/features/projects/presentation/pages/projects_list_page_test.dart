@@ -128,15 +128,21 @@ void main() {
     expect(locationOf(router), '/projects/$projectId/workspace');
   });
 
-  testWidgets('the workspace picker opens the chosen tab', (tester) async {
-    final router = await pump(tester, location: '/projects/workspace/ledger');
+  testWidgets(
+    'legacy /projects/workspace/ledger opens unified Projects directory',
+    (
+      tester,
+    ) async {
+      final router = await pump(tester, location: '/projects/workspace/ledger');
 
-    expect(find.text('Project workspace'), findsWidgets);
-    await tester.tap(find.text('Open workspace').first);
-    await tester.pumpAndSettle();
+      expect(locationOf(router), '/projects');
+      expect(find.text('Project directory'), findsOneWidget);
+      await tester.tap(find.text('Open workspace').first);
+      await tester.pumpAndSettle();
 
-    expect(locationOf(router), '/projects/$projectId/workspace/ledger');
-  });
+      expect(locationOf(router), '/projects/$projectId/workspace');
+    },
+  );
 
   testWidgets('clear client filter chip clears clientId from URL', (
     tester,

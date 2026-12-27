@@ -37,6 +37,7 @@ UploadFile _file(String name, String type) => UploadFile(
 void main() {
   late MockCaptureRepository captures;
   late FakeFilePickerService picker;
+  late FakeCameraCaptureService camera;
 
   setUpAll(() => registerFallbackValue(const CaptureUpload(files: [])));
 
@@ -46,6 +47,7 @@ void main() {
       _file('page1.jpg', 'image/jpeg'),
       _file('page2.png', 'image/png'),
     ]);
+    camera = FakeCameraCaptureService(_file('camera.jpg', 'image/jpeg'));
   });
 
   ProviderContainer container({FilePickerService? filePicker}) =>
@@ -53,6 +55,7 @@ void main() {
         overrides: [
           captureRepositoryProvider.overrideWithValue(captures),
           filePickerServiceProvider.overrideWithValue(filePicker ?? picker),
+          cameraCaptureServiceProvider.overrideWithValue(camera),
         ],
       );
 
@@ -191,6 +194,22 @@ void main() {
       expect(c.read(provider).upload.failure, failure);
       expect(c.read(provider).files, hasLength(2));
       expect(c.read(dataRevisionProvider(DataTopic.materialBills)), before);
+    });
+
+    test('captureFromCamera appends a photo for Photos mode only', () async {
+      final c = container();
+      final photos = fileCaptureControllerProvider(FileCaptureKind.photos);
+      final pdfs = fileCaptureControllerProvider(FileCaptureKind.pdf);
+      c
+        ..listen(photos, (_, _) {})
+        ..listen(pdfs, (_, _) {});
+
+      await c.read(photos.notifier).captureFromCamera();
+      await c.read(pdfs.notifier).captureFromCamera();
+
+      expect(camera.calls, 1);
+      expect(c.read(photos).files.map((f) => f.fileName), ['camera.jpg']);
+      expect(c.read(pdfs).files, isEmpty);
     });
   });
 }

@@ -13,11 +13,15 @@ import 'package:heavens_architecture/core/session/user_role.dart';
 String? shellRedirect(String path, UserRole? role) {
   final alias = switch (path) {
     AppRoutes.root => AppRoutes.home,
+    AppRoutes.projectsWorkspace => AppRoutes.projects,
     AppRoutes.operations => AppRoutes.people,
     AppRoutes.money => AppRoutes.bills,
     _ => null,
   };
   if (alias != null) return alias;
+  if (path.startsWith('${AppRoutes.projectsWorkspace}/')) {
+    return AppRoutes.projects;
+  }
 
   final module = AppModule.forPath(path);
   if (module == null || module.isVisibleTo(role)) return null;

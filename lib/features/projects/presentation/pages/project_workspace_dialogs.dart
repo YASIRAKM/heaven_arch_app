@@ -13,6 +13,7 @@ import 'package:heavens_architecture/shared/state/async_write_state.dart';
 import 'package:heavens_architecture/shared/widgets/module/form/confirm_action_dialog.dart';
 import 'package:heavens_architecture/shared/widgets/module/form/record_field_spec.dart';
 import 'package:heavens_architecture/shared/widgets/module/form/record_form_dialog.dart';
+import 'package:heavens_architecture/shared/widgets/module/module_dialog_frame.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_option.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -233,81 +234,56 @@ Future<ProjectDebitKind?> showAddProjectDebitDialog(
   BuildContext context, {
   required String projectName,
   required bool canManage,
-}) => showDialog<ProjectDebitKind>(
+}) => showRecordFormDialog<ProjectDebitKind>(
   context: context,
-  builder: (dialogContext) => Dialog(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 440),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
-                    children: [
-                      Text(
-                        'Add project debit',
-                        style: Theme.of(dialogContext).textTheme.titleMedium,
-                      ),
-                      Text(
-                        'Choose how to record a debit for $projectName',
-                        style: Theme.of(dialogContext).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  icon: const Icon(LucideIcons.x, size: 18),
-                ),
-              ],
-            ),
-            const Divider(height: 12),
-            ListTile(
-              leading: const Icon(LucideIcons.receipt),
-              title: const Text('Material bill'),
-              subtitle: const Text(
-                'Draft a vendor material bill linked to this project',
-              ),
-              trailing: const Icon(LucideIcons.chevronRight, size: 16),
-              onTap: () => Navigator.of(
-                dialogContext,
-              ).pop(ProjectDebitKind.materialBill),
-            ),
-            if (canManage) ...[
-              ListTile(
-                leading: const Icon(LucideIcons.wrench),
-                title: const Text('Site expense'),
-                subtitle: const Text(
-                  'Record and allocate a site expense directly to this project',
-                ),
-                trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                onTap: () => Navigator.of(
-                  dialogContext,
-                ).pop(ProjectDebitKind.siteExpense),
-              ),
-              ListTile(
-                leading: const Icon(LucideIcons.users),
-                title: const Text('Weekly payroll'),
-                subtitle: const Text(
-                  'Allocate labor wages from a weekly payroll run',
-                ),
-                trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                onTap: () =>
-                    Navigator.of(dialogContext).pop(ProjectDebitKind.payroll),
-              ),
-            ],
-          ],
-        ),
+  builder: (dialogContext) => ModuleDialogFrame(
+    title: 'Add project debit',
+    subtitle: 'Choose how to record a debit for $projectName',
+    maxWidth: 460,
+    onClose: () => Navigator.of(dialogContext).pop(),
+    actions: [
+      OutlinedButton(
+        onPressed: () => Navigator.of(dialogContext).pop(),
+        child: const Text('Close'),
       ),
+    ],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          leading: const Icon(LucideIcons.receipt),
+          title: const Text('Material bill'),
+          subtitle: const Text(
+            'Draft a vendor material bill linked to this project',
+          ),
+          trailing: const Icon(LucideIcons.chevronRight, size: 16),
+          onTap: () =>
+              Navigator.of(dialogContext).pop(ProjectDebitKind.materialBill),
+        ),
+        if (canManage) ...[
+          ListTile(
+            leading: const Icon(LucideIcons.wrench),
+            title: const Text('Site expense'),
+            subtitle: const Text(
+              'Record and allocate a site expense directly to this project',
+            ),
+            trailing: const Icon(LucideIcons.chevronRight, size: 16),
+            onTap: () =>
+                Navigator.of(dialogContext).pop(ProjectDebitKind.siteExpense),
+          ),
+          ListTile(
+            leading: const Icon(LucideIcons.users),
+            title: const Text('Weekly payroll'),
+            subtitle: const Text(
+              'Open Weekly Payroll to allocate labor wages from a run',
+            ),
+            trailing: const Icon(LucideIcons.chevronRight, size: 16),
+            onTap: () =>
+                Navigator.of(dialogContext).pop(ProjectDebitKind.payroll),
+          ),
+        ],
+      ],
     ),
   ),
 );

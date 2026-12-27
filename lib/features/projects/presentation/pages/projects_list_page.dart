@@ -19,21 +19,16 @@ import 'package:heavens_architecture/shared/projects/project_form.dart';
 import 'package:heavens_architecture/shared/state/async_write_state.dart';
 import 'package:heavens_architecture/shared/widgets/module/form/record_form_dialog.dart';
 
-/// `/projects` and the `/projects/workspace` picker. Filters, search and
-/// page live in the URL so a refresh or shared link shows the same list.
+/// `/projects`: unified project directory and workspace launcher. Filters,
+/// search and page live in the URL so a refresh or shared link shows the same
+/// list.
 class ProjectsListPage extends ConsumerStatefulWidget {
   const ProjectsListPage({
     required this.uri,
-    this.pickerMode = false,
-    this.pickerTab,
     super.key,
   });
 
   final Uri uri;
-
-  /// True on `/projects/workspace`: rows open the workspace at [pickerTab].
-  final bool pickerMode;
-  final String? pickerTab;
 
   /// The list query a URL describes.
   static ProjectListQuery queryFromUri(Uri uri) {
@@ -77,9 +72,7 @@ class _ProjectsListPageState extends ConsumerState<ProjectsListPage> {
       if (query.page > 1) ProjectsQuery.page: '${query.page}',
     };
     context.goNamed(
-      widget.pickerMode
-          ? AppRoutes.projectsWorkspaceName
-          : AppRoutes.projectsName,
+      AppRoutes.projectsName,
       queryParameters: params,
     );
   }
@@ -94,21 +87,10 @@ class _ProjectsListPageState extends ConsumerState<ProjectsListPage> {
   }
 
   void _open(Project project) {
-    final tab = widget.pickerTab;
-    if (tab != null) {
-      context.goNamed(
-        AppRoutes.projectWorkspaceTabName,
-        pathParameters: {
-          RouteParams.projectId: project.id,
-          RouteParams.tab: tab,
-        },
-      );
-    } else {
-      context.goNamed(
-        AppRoutes.projectWorkspaceName,
-        pathParameters: {RouteParams.projectId: project.id},
-      );
-    }
+    context.goNamed(
+      AppRoutes.projectWorkspaceName,
+      pathParameters: {RouteParams.projectId: project.id},
+    );
   }
 
   Future<void> _add(List<ClientOption> clients) async {
@@ -162,10 +144,8 @@ class _ProjectsListPageState extends ConsumerState<ProjectsListPage> {
     final query = _query;
     final permissions = ProjectPermissions(ref.watch(currentUserRoleProvider));
     final records = ref.watch(projectsListProvider(query));
-    final counts = widget.pickerMode
-        ? null
-        : ref.watch(projectStatusCountsProvider).value;
-    final clients = permissions.canManage && !widget.pickerMode
+    final counts = ref.watch(projectStatusCountsProvider).value;
+    final clients = permissions.canManage
         ? ref.watch(clientOptionsProvider)
         : null;
     final clientList = clients?.value;
@@ -173,7 +153,6 @@ class _ProjectsListPageState extends ConsumerState<ProjectsListPage> {
         ? null
         : records.value?.items.firstOrNull?.clientName ?? 'this client';
     return ProjectsListView(
-      pickerMode: widget.pickerMode,
       records: records,
       counts: counts == null
           ? null

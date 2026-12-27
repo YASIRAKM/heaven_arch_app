@@ -73,6 +73,25 @@ class FileCaptureController extends _$FileCaptureController {
     );
   }
 
+  /// Opens the device camera to capture a bill photo and appends it to the
+  /// chosen files. A cancelled capture changes nothing.
+  Future<void> captureFromCamera() async {
+    if (kind != FileCaptureKind.photos || state.upload.isRunning) return;
+    final camera = ref.read(cameraCaptureServiceProvider);
+    final result = await guard(camera.capturePhoto);
+    if (!ref.mounted) return;
+    state = result.fold(
+      (failure) => FileCaptureState(
+        files: state.files,
+        pickFailure: failure,
+        upload: state.upload,
+      ),
+      (photo) => photo == null
+          ? FileCaptureState(files: state.files, upload: state.upload)
+          : FileCaptureState(files: [...state.files, photo]),
+    );
+  }
+
   void remove(int index) {
     if (state.upload.isRunning) return;
     if (index < 0 || index >= state.files.length) return;

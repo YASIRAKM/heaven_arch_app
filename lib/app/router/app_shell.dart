@@ -12,6 +12,7 @@ import 'package:heavens_architecture/features/auth/presentation/pages/account_me
 import 'package:heavens_architecture/shared/responsive/breakpoints.dart';
 import 'package:heavens_architecture/shared/widgets/adaptive_scaffold.dart';
 import 'package:heavens_architecture/shared/widgets/brand_lockup.dart';
+import 'package:heavens_architecture/shared/widgets/module/module_handoff.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// WorkLedger's shell: Home dashboard plus four domain destinations.
@@ -65,7 +66,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   void _openAllFeatures() => showAllFeaturesDialog(context);
 
   void _handleMobileBack() {
-    if (context.canPop()) {
+    final back = ReturnContext.fromUri(GoRouterState.of(context).uri);
+    if (back != null) {
+      context.go(back.path);
+    } else if (context.canPop()) {
       context.pop();
     } else {
       context.go(AppRoutes.dashboard);

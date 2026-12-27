@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:heavens_architecture/features/projects/domain/entities/project.dart';
 import 'package:heavens_architecture/features/projects/presentation/widgets/workspace_tab.dart';
 import 'package:heavens_architecture/shared/projects/project_labels.dart';
+import 'package:heavens_architecture/shared/responsive/breakpoints.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_action.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_option.dart';
 import 'package:heavens_architecture/shared/widgets/module/workspace_scaffold.dart';
@@ -83,6 +84,8 @@ class ProjectWorkspaceView extends StatelessWidget {
     final a = actions;
     final returnLabel = a.returnLabel;
     final onReturn = a.onReturn;
+    // Compact mobile already has a leading BackButton in the AppBar.
+    final showInPageBack = context.screenSizeClass != ScreenSize.compact;
     return WorkspaceScaffold(
       eyebrow: 'Project workspace · ${project.clientName}',
       title: project.name,
@@ -101,18 +104,19 @@ class ProjectWorkspaceView extends StatelessWidget {
           ? 'Total area set by an owner or administrator.'
           : 'Total area is ground + first floor.',
       actions: [
-        if (onReturn != null && returnLabel != null)
+        if (showInPageBack && onReturn != null && returnLabel != null)
           ModuleAction(
             label: 'Back to $returnLabel',
             icon: LucideIcons.arrowLeft,
             emphasis: ModuleActionEmphasis.quiet,
             onPressed: onReturn,
           ),
-        ModuleAction(
-          label: 'Projects',
-          icon: LucideIcons.arrowLeft,
-          onPressed: a.onBackToProjects,
-        ),
+        if (showInPageBack)
+          ModuleAction(
+            label: 'Projects',
+            icon: LucideIcons.arrowLeft,
+            onPressed: a.onBackToProjects,
+          ),
         ModuleAction(
           label: 'Add bill',
           icon: LucideIcons.plus,

@@ -4,14 +4,11 @@ import 'package:heavens_architecture/app/router/routes.dart';
 import 'package:heavens_architecture/features/projects/presentation/pages/project_workspace_page.dart';
 import 'package:heavens_architecture/features/projects/presentation/pages/projects_list_page.dart';
 
-/// Routes owned by the projects module. `app_router.dart` mounts them in their
-/// destination's branch; this module edits only this file, taking every path
-/// and name from `AppRoutes` (see `docs/features/foundation/f11-shell.md`).
+/// Routes owned by the projects module.
 ///
-/// `workspace` is declared before `:projectId/workspace` so the literal path
-/// is not read as a project id, as in the React route table. The bare
-/// `/projects/workspace` (the app's home) asks which project to open instead
-/// of picking one, because project context comes from the route.
+/// Legacy `/projects/workspace[/:tab]` links (without a project id) redirect to
+/// the unified `/projects` directory where every row opens its workspace at
+/// `/projects/:projectId/workspace[/:tab]`.
 List<RouteBase> projectsRoutes() => [
   GoRoute(
     path: AppRoutes.projects,
@@ -21,12 +18,12 @@ List<RouteBase> projectsRoutes() => [
       GoRoute(
         path: AppRoutes.projectsWorkspaceSegment,
         name: AppRoutes.projectsWorkspaceName,
-        builder: _picker,
+        redirect: (_, state) => _projectsAlias(state.uri),
         routes: [
           GoRoute(
             path: AppRoutes.workspaceTabSegment,
             name: AppRoutes.projectsWorkspaceTabName,
-            builder: _picker,
+            redirect: (_, state) => _projectsAlias(state.uri),
           ),
         ],
       ),
@@ -46,12 +43,10 @@ List<RouteBase> projectsRoutes() => [
   ),
 ];
 
-Widget _picker(BuildContext context, GoRouterState state) => ProjectsListPage(
-  key: const ValueKey('project-picker'),
-  uri: state.uri,
-  pickerMode: true,
-  pickerTab: state.pathParameters[RouteParams.tab],
-);
+String _projectsAlias(Uri uri) => Uri(
+  path: AppRoutes.projects,
+  queryParameters: uri.queryParameters.isEmpty ? null : uri.queryParameters,
+).toString();
 
 Widget _workspace(BuildContext context, GoRouterState state) {
   final projectId = state.pathParameters[RouteParams.projectId] ?? '';

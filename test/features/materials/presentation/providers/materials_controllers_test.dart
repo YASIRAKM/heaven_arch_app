@@ -1,11 +1,17 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:heavens_architecture/core/error/failures.dart';
+import 'package:heavens_architecture/core/files/files_providers.dart';
+import 'package:heavens_architecture/core/files/voice_speech_service.dart';
+import 'package:heavens_architecture/core/network/multipart_body.dart';
 import 'package:heavens_architecture/core/session/current_user_role.dart';
 import 'package:heavens_architecture/core/session/user_role.dart';
 import 'package:heavens_architecture/core/sync/data_revision.dart';
 import 'package:heavens_architecture/features/materials/di/materials_providers.dart';
+import 'package:heavens_architecture/features/materials/domain/calculations/voice_bill_parser.dart';
 import 'package:heavens_architecture/features/materials/domain/entities/capture_query.dart';
 import 'package:heavens_architecture/features/materials/domain/entities/capture_target.dart';
 import 'package:heavens_architecture/features/materials/domain/entities/material_bill_query.dart';
@@ -18,6 +24,7 @@ import 'package:heavens_architecture/features/materials/presentation/providers/m
 import 'package:heavens_architecture/features/materials/presentation/providers/voice_capture_controller.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/file_fakes.dart';
 import '../../fixtures/materials_fixtures.dart';
 import '../../materials_mocks.dart';
 
@@ -278,6 +285,104 @@ void main() {
       expect(input.transcript, '50 bags cement');
       expect(c.read(voiceCaptureControllerProvider).result, capture);
     });
+
+    test('records microphone audio and submits audio capture', () async {
+      when(
+        () => captures.createVoice(any()),
+      ).thenAnswer((_) async => Right(capture));
+      final recorder = FakeVoiceRecorderService(
+        recordedAudio: UploadFile(
+          fileName: 'voice-capture.wav',
+          bytes: Uint8List.fromList(const [1, 2, 3, 4]),
+          contentType: 'audio/wav',
+          fieldName: 'audio',
+        ),
+      );
+      final c = ProviderContainer.test(
+        overrides: [
+          captureRepositoryProvider.overrideWithValue(captures),
+          voiceRecorderServiceProvider.overrideWithValue(recorder),
+        ],
+      )..listen(voiceCaptureControllerProvider, (_, _) {});
+
+      await c.read(voiceCaptureControllerProvider.notifier).startRecording();
+      expect(c.read(voiceCaptureControllerProvider).isRecording, isTrue);
+
+      await c.read(voiceCaptureControllerProvider.notifier).stopRecording();
+      expect(c.read(voiceCaptureControllerProvider).isRecording, isFalse);
+      expect(
+        c.read(voiceCaptureControllerProvider).audioFile?.fileName,
+        'voice-capture.wav',
+      );
+
+      await c
+          .read(voiceCaptureControllerProvider.notifier)
+          .submit(projectId: projectId);
+
+      final input =
+          verify(() => captures.createVoice(captureAny())).captured.single
+              as VoiceCaptureInput;
+      expect(input.audio?.fileName, 'voice-capture.wav');
+      expect(input.projectId, projectId);
+      expect(c.read(voiceCaptureControllerProvider).result, capture);
+    });
+
+    test(
+      'dictates Malayalam speech and saves converted bill draft via review',
+      () async {
+        final speech = FakeVoiceSpeechService('50 ചാക്ക് സിമന്റ് 498 രൂപ വീതം');
+        when(
+          () => captures.createVoice(any()),
+        ).thenAnswer((_) async => Right(capture));
+        when(
+          () => captures.review(
+            capture.id,
+            any(),
+            target: any(named: 'target'),
+          ),
+        ).thenAnswer((_) async => Right(capture));
+
+        final c = ProviderContainer.test(
+          overrides: [
+            captureRepositoryProvider.overrideWithValue(captures),
+            voiceSpeechServiceProvider.overrideWithValue(speech),
+          ],
+        )..listen(voiceCaptureControllerProvider, (_, _) {});
+
+        var transcript = '';
+        c
+            .read(voiceCaptureControllerProvider.notifier)
+            .setSpeechLanguage(VoiceSpeechLanguage.malayalam);
+        await c
+            .read(voiceCaptureControllerProvider.notifier)
+            .startDictation(
+              baseTranscript: transcript,
+              onTranscriptUpdated: (v) => transcript = v,
+            );
+        expect(speech.languages, [VoiceSpeechLanguage.malayalam]);
+        expect(transcript, '50 ചാക്ക് സിമന്റ് 498 രൂപ വീതം');
+
+        await c.read(voiceCaptureControllerProvider.notifier).stopDictation();
+        expect(c.read(voiceCaptureControllerProvider).isListening, isFalse);
+
+        final parsed = VoiceBillParser.parse(transcript);
+        await c
+            .read(voiceCaptureControllerProvider.notifier)
+            .submit(
+              transcript: transcript,
+              projectId: projectId,
+              convertedDraft: parsed.toCaptureDraft(projectId: projectId),
+            );
+
+        verify(
+          () => captures.review(
+            capture.id,
+            any(),
+            target: CaptureTarget.materialBill,
+          ),
+        ).called(1);
+      },
+    );
   });
 
   // testWidgets runs in a fake-time zone, so the debounce timer is driven by

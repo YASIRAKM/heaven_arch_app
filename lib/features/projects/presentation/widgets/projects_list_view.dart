@@ -29,10 +29,9 @@ final class ProjectCountsViewData {
   final int onHold;
 }
 
-/// The Projects list (React `ModulePage` with `modules.projects`): header,
-/// status metrics, status filter chips, server search and a paged table of
-/// client-owned projects. Also used as the workspace project picker with
-/// [pickerMode].
+/// The Projects directory (React `ModulePage` with `modules.projects`):
+/// header, status metrics, status filter chips, server search and a paged
+/// table where every row opens its project workspace.
 class ProjectsListView extends StatelessWidget {
   const ProjectsListView({
     required this.records,
@@ -49,7 +48,6 @@ class ProjectsListView extends StatelessWidget {
     this.addDisabledReason,
     this.clientFilterName,
     this.onClearClientFilter,
-    this.pickerMode = false,
     super.key,
   });
 
@@ -76,9 +74,6 @@ class ProjectsListView extends StatelessWidget {
   final String? clientFilterName;
   final VoidCallback? onClearClientFilter;
 
-  /// The `/projects/workspace` landing: choose a project to open.
-  final bool pickerMode;
-
   static const _filters = <ModuleOption<ProjectStatus?>>[
     ModuleOption(value: null, label: 'All projects'),
     ModuleOption(value: ProjectStatus.planned, label: 'Planned'),
@@ -100,35 +95,32 @@ class ProjectsListView extends StatelessWidget {
     final counts = this.counts;
     return ModuleListScaffold<Project>(
       eyebrow: 'Projects',
-      title: pickerMode ? 'Project workspace' : 'Projects',
-      subtitle: pickerMode
-          ? 'Choose a project to open its workspace.'
-          : 'Client-owned work, grouped by relationship with credit context '
-                'visible.',
-      primaryAction: pickerMode ? null : add,
-      metrics: pickerMode
-          ? const []
-          : [
-              MetricData(
-                label: 'Active projects',
-                value: counts == null ? '—' : '${counts.active}',
-                note: 'In progress on site',
-                icon: LucideIcons.folderKanban,
-              ),
-              MetricData(
-                label: 'Planned',
-                value: counts == null ? '—' : '${counts.planned}',
-                note: 'Not started yet',
-                icon: LucideIcons.calendarDays,
-              ),
-              MetricData(
-                label: 'On hold',
-                value: counts == null ? '—' : '${counts.onHold}',
-                note: 'Paused projects',
-                icon: LucideIcons.pause,
-                tone: MetricTone.warning,
-              ),
-            ],
+      title: 'Projects',
+      subtitle:
+          'Client-owned work, grouped by relationship — open any row for its '
+          'workspace.',
+      primaryAction: add,
+      metrics: [
+        MetricData(
+          label: 'Active projects',
+          value: counts == null ? '—' : '${counts.active}',
+          note: 'In progress on site',
+          icon: LucideIcons.folderKanban,
+        ),
+        MetricData(
+          label: 'Planned',
+          value: counts == null ? '—' : '${counts.planned}',
+          note: 'Not started yet',
+          icon: LucideIcons.calendarDays,
+        ),
+        MetricData(
+          label: 'On hold',
+          value: counts == null ? '—' : '${counts.onHold}',
+          note: 'Paused projects',
+          icon: LucideIcons.pause,
+          tone: MetricTone.warning,
+        ),
+      ],
       notices: [
         if (clientName != null) ...[
           Callout(message: 'Showing projects owned by $clientName.'),
@@ -143,7 +135,7 @@ class ProjectsListView extends StatelessWidget {
             ),
         ],
       ],
-      recordsTitle: pickerMode ? 'Recent projects' : 'Project directory',
+      recordsTitle: 'Project directory',
       records: records,
       onRetry: onRetry,
       columns: _columns,
@@ -169,7 +161,7 @@ class ProjectsListView extends StatelessWidget {
         emptyMessage: onAdd == null
             ? 'Projects you are assigned to appear here.'
             : 'Add a project under an active client to start tracking work.',
-        emptyAction: onAdd == null || pickerMode ? null : add,
+        emptyAction: onAdd == null ? null : add,
         noMatchTitle: 'No matching projects',
         noMatchMessage: 'No projects match this search or status.',
       ),

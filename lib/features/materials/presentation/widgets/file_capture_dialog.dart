@@ -44,6 +44,8 @@ class FileCaptureDialog extends StatefulWidget {
     required this.onRemove,
     required this.onSubmit,
     required this.onCancel,
+    this.initialProjectId,
+    this.onTakePhoto,
     this.pickFailure,
     this.failure,
     this.isSubmitting = false,
@@ -57,6 +59,12 @@ class FileCaptureDialog extends StatefulWidget {
   final List<ChosenFile> files;
   final List<VendorOption> vendors;
   final List<ProjectOption> projects;
+
+  /// Project to pre-select when opened from a project workspace.
+  final String? initialProjectId;
+
+  /// Optional camera capture callback (non-null for Photos).
+  final VoidCallback? onTakePhoto;
 
   /// The signed-in role must link the capture to a project
   /// (`MaterialsPermissions.mustLinkProject`).
@@ -84,6 +92,12 @@ class _FileCaptureDialogState extends State<FileCaptureDialog> {
   String? _projectId;
   String? _vendorId;
   bool _filesMissing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _projectId = widget.initialProjectId;
+  }
 
   void _submit() {
     if (widget.isSubmitting) return;
@@ -144,13 +158,22 @@ class _FileCaptureDialogState extends State<FileCaptureDialog> {
               enabled: !busy,
               onRemove: widget.onRemove,
             ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
-                onPressed: busy ? null : widget.onChoose,
-                icon: const Icon(LucideIcons.paperclip, size: 16),
-                label: Text(widget.chooseLabel),
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (widget.onTakePhoto case final takePhoto?)
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : takePhoto,
+                    icon: const Icon(LucideIcons.camera, size: 16),
+                    label: const Text('Take photo'),
+                  ),
+                OutlinedButton.icon(
+                  onPressed: busy ? null : widget.onChoose,
+                  icon: const Icon(LucideIcons.paperclip, size: 16),
+                  label: Text(widget.chooseLabel),
+                ),
+              ],
             ),
             if (_filesMissing && widget.files.isEmpty)
               Text(

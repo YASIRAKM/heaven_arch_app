@@ -68,7 +68,7 @@ final class FileCaptureControllerProvider
 }
 
 String _$fileCaptureControllerHash() =>
-    r'dfc90b823019cc192781690c7e6e3776d67743a1';
+    r'a7206a4567d696eec2847af2996179c54f7e08ac';
 
 /// Picks bill photos or PDFs as bytes (so it works on web) and uploads them
 /// as a new capture draft. Nothing is posted: the server only reads the

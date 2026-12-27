@@ -51,16 +51,16 @@ class CaptureModeDialog extends StatelessWidget {
             icon: LucideIcons.mic,
             title: 'Voice transcript',
             subtitle:
-                'Type or dictate what was bought. The server suggests a '
-                'draft for you to review.',
+                'Record voice, attach audio, or dictate/type what was bought. '
+                'The server suggests a draft for you to review.',
             onTap: onVoice,
           ),
           _ModeTile(
             icon: LucideIcons.camera,
             title: 'Photos',
             subtitle:
-                'Upload photos of every page. The server reads them and '
-                'suggests a draft for you to review.',
+                'Take camera photos or pick images from storage. The server '
+                'reads them and suggests a draft for you to review.',
             onTap: onPhotos,
           ),
           _ModeTile(

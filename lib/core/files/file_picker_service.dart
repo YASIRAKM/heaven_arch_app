@@ -17,7 +17,10 @@ enum PickableFileKind {
   pdf(['pdf']),
 
   /// Images or PDFs, as bill sources and attachments accept.
-  imageOrPdf(['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf'])
+  imageOrPdf(['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf']),
+
+  /// Recorded audio files accepted by `/captures/voice`.
+  audio(['m4a', 'mp3', 'wav', 'webm', 'ogg'])
   ;
 
   const PickableFileKind(this.extensions);

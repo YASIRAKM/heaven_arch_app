@@ -13,9 +13,14 @@ import 'package:heavens_architecture/features/materials/presentation/widgets/fil
 /// Opens the photo or PDF capture form and pops with the created capture
 /// once the server confirms the upload.
 class FileCaptureHost extends ConsumerWidget {
-  const FileCaptureHost({required this.kind, super.key});
+  const FileCaptureHost({
+    required this.kind,
+    this.initialProjectId,
+    super.key,
+  });
 
   final FileCaptureKind kind;
+  final String? initialProjectId;
 
   String get _title => switch (kind) {
     FileCaptureKind.photos => 'Bill photos',
@@ -56,12 +61,16 @@ class FileCaptureHost extends ConsumerWidget {
       ],
       vendors: lookups.vendors,
       projects: lookups.projects,
+      initialProjectId: initialProjectId,
       requireProject: MaterialsPermissions(
         ref.watch(currentUserRoleProvider),
       ).mustLinkProject,
       isSubmitting: state.upload.isRunning,
       failure: state.upload.failure,
       pickFailure: state.pickFailure,
+      onTakePhoto: kind == FileCaptureKind.photos
+          ? () => unawaited(controller.captureFromCamera())
+          : null,
       onChoose: () => unawaited(controller.pick()),
       onRemove: controller.remove,
       onCancel: close,

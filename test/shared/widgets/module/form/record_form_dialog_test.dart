@@ -309,4 +309,31 @@ void main() {
     final now = DateTime.now();
     expect(date, DateTime.utc(now.year, now.month, now.day));
   });
+
+  testWidgets(
+    'compact full-screen dialog pins AppBar BackButton and footer Cancel while body scrolls',
+    (tester) async {
+      await _open(tester, width: 390);
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+
+      final backFinder = find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(BackButton),
+      );
+      final cancelFinder = find.text('Cancel');
+      expect(backFinder, findsOneWidget);
+      expect(find.byTooltip('Close'), findsNothing);
+      expect(cancelFinder, findsOneWidget);
+      expect(tester.getTopLeft(backFinder).dy, greaterThanOrEqualTo(0));
+      expect(tester.getBottomLeft(cancelFinder).dy, lessThanOrEqualTo(900));
+
+      await tester.tap(backFinder);
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
+    },
+  );
 }

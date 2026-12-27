@@ -7,13 +7,11 @@ import 'package:heavens_architecture/app/router/routes.dart';
 import 'package:heavens_architecture/features/advances/domain/entities/advance_enums.dart';
 import 'package:heavens_architecture/features/advances/domain/entities/advance_parties.dart';
 import 'package:heavens_architecture/features/advances/presentation/pages/advance_dialogs.dart';
-import 'package:heavens_architecture/features/advances/presentation/providers/advances_queries.dart';
 import 'package:heavens_architecture/features/equipment/domain/entities/equipment_enums.dart';
 import 'package:heavens_architecture/features/equipment/presentation/pages/equipment_dialogs.dart';
 import 'package:heavens_architecture/features/equipment/presentation/providers/equipment_mutation_controllers.dart';
-import 'package:heavens_architecture/features/materials/domain/entities/material_bill.dart';
-import 'package:heavens_architecture/features/materials/presentation/pages/bill_editor_host.dart';
-import 'package:heavens_architecture/features/materials/presentation/providers/bill_form_controller.dart';
+import 'package:heavens_architecture/features/materials/domain/entities/capture_state.dart';
+import 'package:heavens_architecture/features/materials/presentation/pages/capture_bill_flow.dart';
 import 'package:heavens_architecture/features/projects/domain/entities/project_detail.dart';
 import 'package:heavens_architecture/features/projects/domain/entities/project_enums.dart';
 import 'package:heavens_architecture/features/projects/presentation/providers/workspace_action_launcher.dart';
@@ -22,9 +20,6 @@ import 'package:heavens_architecture/features/settlement/presentation/models/set
 import 'package:heavens_architecture/features/settlement/presentation/models/settlement_project_view_data.dart';
 import 'package:heavens_architecture/features/settlement/presentation/pages/settlement_dialogs.dart';
 import 'package:heavens_architecture/shared/formatting/money_format.dart';
-import 'package:heavens_architecture/shared/widgets/async_value_view.dart';
-import 'package:heavens_architecture/shared/widgets/loading_state.dart';
-import 'package:heavens_architecture/shared/widgets/module/form/record_form_dialog.dart';
 import 'package:heavens_architecture/shared/widgets/module/module_handoff.dart';
 
 /// Composition-root implementation of [WorkspaceActionLauncher] (`F15`).
@@ -96,9 +91,6 @@ final class WorkspaceActionLauncherImpl implements WorkspaceActionLauncher {
     required VoidCallback onSaved,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
-    final accounts = await _loadCashAccounts(context, ref, messenger);
-    if (accounts == null || !context.mounted) return;
-
     final project = detail.project;
     final summary = AdvanceProjectSummary(
       project: AdvanceProject(
@@ -118,11 +110,10 @@ final class WorkspaceActionLauncherImpl implements WorkspaceActionLauncher {
       balance: detail.balance.balance,
     );
 
-    final saved = await showRecordClientReceiptDialog(
+    final saved = await showProjectClientReceiptDialog(
       context,
       ref,
       summary: summary,
-      accounts: accounts,
     );
     if (saved == null) return;
     onSaved();
@@ -131,59 +122,6 @@ final class WorkspaceActionLauncherImpl implements WorkspaceActionLauncher {
       'Receipt of ${formatMoney(saved.amount)} recorded: project credit and '
       'cashbook inflow posted.',
     );
-  }
-
-  Future<List<CashAccountOption>?> _loadCashAccounts(
-    BuildContext context,
-    WidgetRef ref,
-    ScaffoldMessengerState messenger,
-  ) async {
-    final existing = ref.read(cashAccountsProvider).value;
-    if (existing != null) return existing;
-
-    var cancelled = false;
-    final loaderFuture = ref.read(cashAccountsProvider.future);
-    final navigator = Navigator.of(context);
-    unawaited(
-      showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => AlertDialog(
-          content: const SizedBox(
-            height: 96,
-            child: LoadingState(message: 'Loading cash accounts…'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                cancelled = true;
-                Navigator.of(dialogContext).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    try {
-      final accounts = await loaderFuture;
-      if (!cancelled && context.mounted && navigator.canPop()) {
-        navigator.pop();
-      }
-      return cancelled ? null : accounts;
-    } on Object catch (error) {
-      if (!cancelled && context.mounted && navigator.canPop()) {
-        navigator.pop();
-      }
-      if (!cancelled) {
-        _showSnack(
-          messenger,
-          'Could not load cash accounts: ${asyncErrorMessage(error)}',
-        );
-      }
-      return null;
-    }
   }
 
   @override
@@ -196,24 +134,64 @@ final class WorkspaceActionLauncherImpl implements WorkspaceActionLauncher {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final here = _here(context);
-    ref.invalidate(billFormControllerProvider);
 
-    final saved = await showRecordFormDialog<MaterialBill>(
-      context: context,
-      builder: (_) => BillEditorHost(initialProjectId: detail.project.id),
+    final outcome = await showCaptureBillFlow(
+      context,
+      ref,
+      initialProjectId: detail.project.id,
+      reviewInPlace: true,
     );
-    if (saved == null) return;
+    if (outcome == null) return;
     onSaved();
-    _showSnack(
-      messenger,
-      'Bill ${saved.billNumber} saved as a draft.',
-      actionLabel: 'Open',
-      onAction: () => router.goNamed(
-        AppRoutes.billDetailName,
-        pathParameters: {RouteParams.billId: saved.id},
-        queryParameters: here.toQueryParameters(),
-      ),
-    );
+
+    if (outcome.bill case final saved?) {
+      _showSnack(
+        messenger,
+        'Bill ${saved.billNumber} saved as a draft.',
+        actionLabel: 'Open',
+        onAction: () => router.goNamed(
+          AppRoutes.billDetailName,
+          pathParameters: {RouteParams.billId: saved.id},
+          queryParameters: here.toQueryParameters(),
+        ),
+      );
+      return;
+    }
+
+    if (outcome.capture case final capture?) {
+      final postedBillId = capture.resultMaterialBillId;
+      switch (capture.state) {
+        case CaptureState.confirmed:
+          _showSnack(
+            messenger,
+            'Bill captured and posted to ${detail.project.name}.',
+            actionLabel: postedBillId == null ? null : 'Open',
+            onAction: postedBillId == null
+                ? null
+                : () => router.goNamed(
+                    AppRoutes.billDetailName,
+                    pathParameters: {RouteParams.billId: postedBillId},
+                    queryParameters: here.toQueryParameters(),
+                  ),
+          );
+        case CaptureState.rejected:
+          _showSnack(messenger, 'Capture rejected.');
+        case CaptureState.processing ||
+            CaptureState.needsReview ||
+            CaptureState.failed ||
+            CaptureState.unknown:
+          _showSnack(
+            messenger,
+            'Capture draft saved for review.',
+            actionLabel: 'Open',
+            onAction: () => router.goNamed(
+              AppRoutes.captureDetailName,
+              pathParameters: {RouteParams.captureId: capture.id},
+              queryParameters: here.toQueryParameters(),
+            ),
+          );
+      }
+    }
   }
 
   @override

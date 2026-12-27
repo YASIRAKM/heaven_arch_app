@@ -56,6 +56,150 @@ final class FilePickerServiceProvider
 
 String _$filePickerServiceHash() => r'0314d2da6be954b7ea56d3233b410c704d54aa4a';
 
+@ProviderFor(cameraCaptureService)
+final cameraCaptureServiceProvider = CameraCaptureServiceProvider._();
+
+final class CameraCaptureServiceProvider
+    extends
+        $FunctionalProvider<
+          CameraCaptureService,
+          CameraCaptureService,
+          CameraCaptureService
+        >
+    with $Provider<CameraCaptureService> {
+  CameraCaptureServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'cameraCaptureServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$cameraCaptureServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<CameraCaptureService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  CameraCaptureService create(Ref ref) {
+    return cameraCaptureService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CameraCaptureService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CameraCaptureService>(value),
+    );
+  }
+}
+
+String _$cameraCaptureServiceHash() =>
+    r'5f5ea3f8b5f1f6e39b7fde94805e0ee9904e24c0';
+
+@ProviderFor(voiceRecorderService)
+final voiceRecorderServiceProvider = VoiceRecorderServiceProvider._();
+
+final class VoiceRecorderServiceProvider
+    extends
+        $FunctionalProvider<
+          VoiceRecorderService,
+          VoiceRecorderService,
+          VoiceRecorderService
+        >
+    with $Provider<VoiceRecorderService> {
+  VoiceRecorderServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'voiceRecorderServiceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$voiceRecorderServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<VoiceRecorderService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  VoiceRecorderService create(Ref ref) {
+    return voiceRecorderService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VoiceRecorderService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VoiceRecorderService>(value),
+    );
+  }
+}
+
+String _$voiceRecorderServiceHash() =>
+    r'289c6aa74ccaf4f7ca0a5749e26cf2fa63bfeffd';
+
+@ProviderFor(voiceSpeechService)
+final voiceSpeechServiceProvider = VoiceSpeechServiceProvider._();
+
+final class VoiceSpeechServiceProvider
+    extends
+        $FunctionalProvider<
+          VoiceSpeechService,
+          VoiceSpeechService,
+          VoiceSpeechService
+        >
+    with $Provider<VoiceSpeechService> {
+  VoiceSpeechServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'voiceSpeechServiceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$voiceSpeechServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<VoiceSpeechService> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  VoiceSpeechService create(Ref ref) {
+    return voiceSpeechService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VoiceSpeechService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VoiceSpeechService>(value),
+    );
+  }
+}
+
+String _$voiceSpeechServiceHash() =>
+    r'89d32036d46bf102c43257a82e6040d46dfbe5c4';
+
 @ProviderFor(fileSaver)
 final fileSaverProvider = FileSaverProvider._();
 

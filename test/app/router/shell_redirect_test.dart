@@ -13,6 +13,14 @@ void main() {
     expect(shellRedirect('/dashboard', null), isNull);
   });
 
+  test('sends /projects/workspace aliases to /projects', () {
+    expect(shellRedirect('/projects/workspace', null), AppRoutes.projects);
+    expect(
+      shellRedirect('/projects/workspace/ledger', UserRole.owner),
+      AppRoutes.projects,
+    );
+  });
+
   test('sends /operations to People and /money to Bills', () {
     expect(shellRedirect('/operations', null), AppRoutes.people);
     expect(shellRedirect('/money', UserRole.viewer), AppRoutes.bills);
